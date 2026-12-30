@@ -1,0 +1,4219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- 由 build-standalone.mjs 生成。 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="用双缝干涉对照光波与电子物质波：左侧为惠更斯–菲涅耳的连续光强，右侧为单电子物质波及玻恩规则探测落点。">
+  <title>双缝干涉的两种描述</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --page: #060b15;
+  --page-deep: #030711;
+  --panel: #0b1728;
+  --panel-raised: #0e1c2e;
+  --ink: #eef5ff;
+  --ink-soft: #c9d8e8;
+  --muted: #839db4;
+  --faint: #617d96;
+  --line: rgba(126, 166, 200, 0.18);
+  --line-strong: rgba(126, 184, 215, 0.30);
+  --teal: #70dfe0;
+  --teal-deep: #176674;
+  --gold: #ffc56f;
+  --violet: #aaa4ff;
+  --orange: #ea9852;
+  --focus: #7ce4eb;
+  --radius: 16px;
+  --shell-max: 90rem;
+  --title-size: clamp(2.2rem, 3.05vw, 2.85rem);
+  font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 100%;
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { min-height: 100%; background: var(--page-deep); }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 75% 58% at 50% -8%, #152c4a 0%, #0a182b 42%, #060c17 74%, #040811 100%);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, p, dl, dd { margin: 0; }
+button, input, select { font: inherit; }
+button { color: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.site-shell {
+  width: min(100% - 2rem, var(--shell-max));
+  margin-inline: auto;
+}
+
+/* ---------------------------------- header --------------------------------- */
+
+.site-header {
+  flex: none;
+  padding-top: 0.62rem;
+}
+
+.site-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 5.75rem;
+  padding: 0.66rem 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(125, 177, 213, 0.22);
+  border-radius: 1.05rem;
+  background:
+    linear-gradient(112deg, rgba(19, 43, 69, 0.96) 0%, rgba(10, 23, 41, 0.96) 48%, rgba(17, 25, 52, 0.95) 100%);
+  box-shadow: 0 13px 34px rgba(1, 6, 16, 0.34), inset 0 1px rgba(208, 240, 255, 0.075);
+}
+
+.site-header-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 36% 120% at 30% 15%, rgba(87, 207, 223, 0.12), transparent 70%),
+    radial-gradient(ellipse 32% 120% at 70% 25%, rgba(129, 114, 255, 0.11), transparent 72%);
+  pointer-events: none;
+}
+
+.brand-lockup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.slit-mark {
+  position: relative;
+  flex: none;
+  width: 2.95rem;
+  height: 2.95rem;
+  border: 1px solid rgba(134, 209, 222, 0.22);
+  border-radius: 0.78rem;
+  background: linear-gradient(145deg, #13243a, #081321);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+.slit-mark::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.55rem;
+  left: 0.91rem;
+  width: 0.25rem;
+  border-radius: 1rem;
+  background: #ffcb80;
+  box-shadow: 0.87rem 0 #ffcb80, 0 0 12px rgba(255, 203, 128, 0.3);
+}
+
+.brand-lockup h1 {
+  color: #f3f8ff;
+  font-size: var(--title-size);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+/* --------------------------- dashboard and controls ------------------------- */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block: 0.7rem 1rem;
+}
+
+.control-deck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.72rem 1rem;
+  padding: 0.82rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    linear-gradient(110deg, rgba(17, 38, 60, 0.9), rgba(10, 22, 39, 0.92) 48%, rgba(13, 24, 44, 0.9));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), inset 0 1px rgba(217, 242, 255, 0.055);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-title,
+.counter,
+.actions,
+.setup { grid-column: 1 / -1; }
+
+.deck-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: max-content;
+}
+
+.deck-title h2 {
+  color: #eaf4fd;
+  font-size: 1.08rem;
+  font-weight: 680;
+  letter-spacing: 0.015em;
+}
+
+.control-field { min-width: 0; }
+
+.control-field > label,
+.field-heading label {
+  display: block;
+  color: #c8d9e9;
+  font-size: 0.8rem;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+
+.field-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.symbol {
+  margin-left: 0.08em;
+  color: #7e9bb4;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.wave-readout {
+  color: #ffc06c;
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.wave-readout strong {
+  font-size: 1.45rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+
+#wavelength {
+  display: block;
+  width: 100%;
+  height: 1.55rem;
+  margin: 0.26rem 0 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+#wavelength::-webkit-slider-runnable-track {
+  height: 0.4rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #7464c8, #6289d1 27%, #6cc397 49%, #dfb15d 67%, #d77968 100%);
+  box-shadow: inset 0 1px rgba(0, 0, 0, 0.25);
+}
+
+#wavelength::-moz-range-track {
+  height: 0.4rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #7464c8, #6289d1 27%, #6cc397 49%, #dfb15d 67%, #d77968 100%);
+}
+
+#wavelength::-webkit-slider-thumb {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: -0.375rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid #0a1729;
+  border-radius: 50%;
+  background: #fff8ec;
+  box-shadow: 0 0 0 1px rgba(255, 208, 138, 0.55), 0 2px 8px rgba(0, 0, 0, 0.36);
+}
+
+#wavelength::-moz-range-thumb {
+  width: 1.02rem;
+  height: 1.02rem;
+  border: 2px solid #0a1729;
+  border-radius: 50%;
+  background: #fff8ec;
+  box-shadow: 0 0 0 1px rgba(255, 208, 138, 0.55);
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.02rem;
+  color: #68869e;
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.select-wrap {
+  position: relative;
+  margin-top: 0.3rem;
+}
+
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  top: 39%;
+  right: 0.8rem;
+  width: 0.38rem;
+  height: 0.38rem;
+  border: solid #7fa0b9;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+select {
+  width: 100%;
+  min-height: 2.28rem;
+  padding: 0.38rem 2.1rem 0.38rem 0.74rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #27415a;
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, #102238, #0b192b);
+  color: #edf5ff;
+  font-size: 0.85rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+}
+
+select:hover { border-color: #3a5f7d; }
+
+:is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.counter {
+  min-width: 0;
+  padding: 0.46rem 0.7rem 0.52rem;
+  border: 1px solid rgba(113, 163, 194, 0.17);
+  border-radius: 0.62rem;
+  background: rgba(3, 10, 22, 0.33);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.counter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #819eb5;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.run-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #9db9cf;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.run-status::before {
+  content: "";
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.045);
+}
+
+[data-state="running"] .run-status { color: #ffc56f; }
+[data-state="paused"] .run-status { color: #e5bf82; }
+[data-state="complete"] .run-status { color: #72e1cf; }
+
+.counter-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: #7f9db6;
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.counter-value strong {
+  color: #f1f7ff;
+  font-size: 1.62rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.3rem;
+  margin-top: 0.28rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #172b3e;
+  color: #efaa58;
+}
+
+progress::-webkit-progress-bar { background: #172b3e; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, #e78c44, #ffd083); }
+progress::-moz-progress-bar { background: linear-gradient(90deg, #e78c44, #ffd083); }
+
+.actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+button {
+  min-height: 2.3rem;
+  padding: 0.38rem 0.82rem;
+  border: 1px solid #29455d;
+  border-radius: 0.52rem;
+  background: #102237;
+  color: #c6d8e8;
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+button:hover:enabled {
+  border-color: #3b607e;
+  background: #172d45;
+  color: #f4fbff;
+}
+
+button:disabled {
+  border-color: #1a2c3e;
+  background: #0c1725;
+  color: #536d84;
+  cursor: default;
+}
+
+.actions button { flex: 1; min-width: 0; }
+
+.primary-button {
+  border-color: #f2b36e;
+  background: linear-gradient(135deg, #f2aa64, #db823d);
+  box-shadow: 0 4px 14px rgba(225, 133, 65, 0.22), inset 0 1px rgba(255, 255, 255, 0.25);
+  color: #1d1005;
+}
+
+.primary-button:hover:enabled {
+  border-color: #ffd08e;
+  background: linear-gradient(135deg, #ffc07a, #e99049);
+  color: #180b03;
+}
+
+.quiet-button { background: rgba(9, 24, 41, 0.75); }
+
+.setup {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(125, 169, 202, 0.16);
+}
+
+.setup h3 {
+  margin-bottom: 0.52rem;
+  color: #bfd3e4;
+  font-size: 0.84rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+}
+
+.setup dl {
+  display: grid;
+  gap: 0.28rem;
+  margin: 0;
+}
+
+.setup dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  line-height: 1.68;
+  font-variant-numeric: tabular-nums;
+}
+
+.setup dt { color: #7f9bb2; }
+.setup dd { color: #d5e4f1; white-space: nowrap; font-weight: 560; }
+
+/* ------------------------------- showcase grid ------------------------------ */
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.depth-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #1d3045;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse at 50% 34%, #13253c 0%, #0a1628 52%, #07101d 100%);
+  box-shadow: 0 10px 30px rgba(3, 9, 20, 0.36), inset 0 1px rgba(202, 241, 255, 0.045);
+  color: #edf6ff;
+}
+
+.depth-probability,
+.screen-probability {
+  border-color: #252c4a;
+  background:
+    radial-gradient(ellipse at 50% 34%, #17203e 0%, #0c142a 54%, #070d1c 100%);
+}
+
+.screen-optical {
+  background:
+    radial-gradient(ellipse at 50% 34%, #102238 0%, #091729 52%, #060f1c 100%);
+}
+
+.depth-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.82rem 0.95rem 0.66rem;
+}
+
+.depth-head > div { min-width: 0; }
+
+.depth-card h2 {
+  margin: 0;
+  overflow: hidden;
+  color: #f3f8ff;
+  font-size: clamp(1.14rem, 1.44vw, 1.38rem);
+  font-weight: 680;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.depth-card h2 small {
+  margin-left: 0.35rem;
+  color: #8ba7bd;
+  font-size: 0.72em;
+  font-weight: 450;
+  letter-spacing: 0.025em;
+}
+
+.screen-probability h2 small { color: #8c91bb; }
+
+.depth-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.36rem;
+  max-width: 12.5rem;
+  margin-top: 0.02rem;
+  padding: 0.27rem 0.58rem;
+  overflow: hidden;
+  border: 1px solid #2a4257;
+  border-radius: 999px;
+  color: #9dc2d7;
+  background: #0d2231a6;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.depth-chip::before {
+  content: "";
+  flex: none;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.04);
+}
+
+.depth-chip[data-state="ready"] { border-color: #24515a; color: #79ded6; background: #0d2c36a8; }
+.depth-chip[data-state="loading"] { border-color: #5f4b2d; color: #edbd77; background: #2d2213a6; }
+.depth-chip[data-state="error"] { border-color: #6a3441; color: #ff9ba5; background: #381620a8; }
+.depth-chip[data-state="running"] { border-color: #3f4e8a; color: #b9c8ff; background: #192249b8; }
+.depth-chip[data-state="paused"] { border-color: #665535; color: #e4c17d; background: #2a2415a8; }
+.depth-chip[data-state="complete"] { border-color: #2e605b; color: #84e1ce; background: #0e302fa8; }
+
+.depth-stage {
+  position: relative;
+  flex: none;
+  height: clamp(15.5rem, 40vw, 19rem);
+  min-height: 0;
+  overflow: hidden;
+  background: #07101c;
+}
+
+.depth-stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#optical-3d-canvas,
+#probability-3d-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.depth-stage canvas.is-dragging { cursor: grabbing; }
+.depth-stage canvas.is-unavailable { visibility: hidden; }
+
+.depth-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 12px 22px rgba(3, 8, 17, 0.42), inset 0 -18px 30px rgba(3, 8, 17, 0.5);
+  pointer-events: none;
+}
+
+.screen-stage { background: #050b16; }
+.screen-canvas { cursor: default; }
+
+.depth-stage-tools {
+  position: absolute;
+  z-index: 5;
+  top: 0.64rem;
+  right: 0.68rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.depth-reset-button {
+  flex: none;
+  min-width: 0;
+  min-height: 1.78rem;
+  height: auto;
+  padding: 0.3rem 0.64rem;
+  border: 1px solid rgba(122, 197, 219, 0.17);
+  border-radius: 0.42rem;
+  background: rgba(8, 21, 34, 0.74);
+  color: #98b9cf;
+  font-size: 0.71rem;
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+}
+
+.depth-reset-button:hover:enabled { border-color: #77dce1; background: #102a3bd9; color: #d4f5fa; }
+.depth-reset-button:focus-visible { outline-color: #84e5ed; }
+.depth-reset-button:disabled { display: none; }
+
+.depth-expand-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--title-size);
+  height: var(--title-size);
+  min-width: var(--title-size);
+  min-height: var(--title-size);
+  padding: 0;
+  font-size: var(--title-size);
+  border: 1px solid rgba(122, 197, 219, 0.30);
+  border-radius: 0.62rem;
+  background: rgba(8, 21, 34, 0.80);
+  box-shadow: 0 5px 18px rgba(2, 8, 17, 0.36), inset 0 1px rgba(205, 240, 255, 0.06);
+  color: #b4d7e8;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+}
+
+.depth-expand-button:hover:enabled {
+  border-color: #86e4eb;
+  background: rgba(20, 61, 84, 0.94);
+  color: #e8fdff;
+  box-shadow: 0 5px 22px rgba(45, 177, 196, 0.24), inset 0 1px rgba(232, 253, 255, 0.12);
+}
+
+.depth-expand-button:focus-visible { outline-color: #84e5ed; }
+
+.depth-icon {
+  display: block;
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.depth-icon-collapse { display: none; }
+.depth-card.is-expanded .depth-icon-expand { display: none; }
+.depth-card.is-expanded .depth-icon-collapse { display: block; }
+
+.depth-expand-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(2, 6, 14, 0.74);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+
+body.has-expanded-3d { overflow: hidden; }
+body.has-expanded-3d .depth-expand-backdrop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 200ms ease, visibility 0s linear 0s;
+}
+
+.depth-card.is-expanded {
+  position: fixed;
+  z-index: 55;
+  top: 50%;
+  left: 50%;
+  width: calc(100vw - 0.75rem);
+  height: calc(100vh - 0.75rem);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  border-color: rgba(115, 216, 228, 0.48);
+  box-shadow: 0 32px 110px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(137, 225, 238, 0.12), 0 0 42px rgba(77, 181, 204, 0.15);
+  will-change: transform;
+}
+
+.depth-card.depth-probability.is-expanded {
+  border-color: rgba(170, 168, 255, 0.55);
+  box-shadow: 0 32px 110px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(170, 168, 255, 0.14), 0 0 42px rgba(118, 106, 255, 0.16);
+}
+
+.depth-card.is-expanded .depth-stage {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.depth-card.is-closing {
+  z-index: 55;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.depth-hill {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 52% 52% 34% 34% / 88% 88% 18% 18%;
+  background: linear-gradient(180deg, #c2c3ff 0%, #8394ff 38%, #3d5fbe 100%);
+  box-shadow: 0 0 7px rgba(127, 149, 255, 0.35);
+}
+
+.depth-legend {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 0.3rem 0.68rem;
+  min-height: 4rem;
+  padding: 0.46rem 0.85rem 0.52rem;
+  color: #809cb3;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.depth-legend > span { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.depth-swatch { display: inline-block; flex: none; width: 1em; height: 1em; border-radius: 0.28em; }
+.depth-trough { background: #3984d4; }
+.depth-crest { background: #ffc56f; }
+.depth-phase { background: linear-gradient(90deg, #5088ff, #b366ff 55%, #45e0df); }
+.depth-arc { display: inline-block; flex: none; width: 1em; height: 1em; border-top: 0.14em solid #6edce8; border-radius: 50% 50% 0 0; transform: rotate(8deg); }
+.depth-dot { display: inline-block; flex: none; width: 1em; height: 1em; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff0cb 0%, #ffd082 48%, #e69a45 100%); box-shadow: 0 0 8px rgba(255, 208, 130, 0.55); }
+.depth-gesture { margin-left: auto; color: #617e96; }
+.depth-count { margin-left: auto; color: #8c9fc4; }
+.depth-count strong { color: #edf5ff; font-weight: 650; }
+
+.depth-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  width: 100%;
+  height: 0.23rem;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #16213a;
+}
+
+.depth-progress::-webkit-progress-bar { background: #16213a; }
+.depth-progress::-webkit-progress-value { background: linear-gradient(90deg, #557ff1, #9b7aff 48%, #70e0d5); }
+.depth-progress::-moz-progress-bar { background: linear-gradient(90deg, #557ff1, #9b7aff 48%, #70e0d5); }
+
+.depth-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1.25rem;
+  color: #ffb4b4;
+  background: #0b1524f2;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.depth-fallback[hidden] { display: none; }
+.depth-fallback strong { font-size: 0.98rem; font-weight: 650; }
+.depth-fallback-detail { max-width: 23rem; color: #a6b6c8; }
+
+.screen-axis {
+  position: absolute;
+  right: 6.2%;
+  bottom: 0.5rem;
+  left: 6.2%;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  color: #6788a1;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.screen-key {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 0.28em;
+}
+
+.key-bright { background: linear-gradient(90deg, #35241a,#8f5628 18%,#ffd083 50%,#8f5628 82%,#35241a); }
+.key-dark { background: #0b1727; border: 1px solid #2a4057; }
+.key-fringe { background: repeating-linear-gradient(90deg, #0b1727 0 0.18em, #ffd083 0.18em 0.36em); }
+.screen-optical .depth-legend .depth-gesture { color: #6c8fa7; }
+.screen-probability .depth-legend .depth-gesture { color: #777ca8; }
+
+.noscript-message {
+  position: fixed;
+  z-index: 20;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid #7d3b46;
+  border-radius: 0.7rem;
+  background: #2a1118;
+  color: #ffc3c9;
+  text-align: center;
+}
+
+/* Two-column tablet / narrow-desktop layout. */
+@media (min-width: 44rem) {
+  .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Full-height desktop dashboard: four equally sized frames fill one screen. */
+@media (min-width: 70rem) and (min-height: 42rem) {
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+
+  .dashboard {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 21.25rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.82rem;
+    min-height: 0;
+    padding-block: 0.62rem 0.76rem;
+  }
+
+  .control-deck {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 1.15rem 1.15rem 1.1rem;
+    border-radius: var(--radius);
+  }
+
+  .deck-title,
+  .counter,
+  .actions { grid-column: auto; }
+
+  .deck-title {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.62rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(125, 169, 202, 0.16);
+  }
+
+  .deck-title h2 { font-size: 1.4rem; }
+  .control-field { align-self: stretch; }
+  .control-field > label,
+  .field-heading label { font-size: 0.94rem; }
+  .wave-readout { font-size: 0.86rem; }
+  .wave-readout strong { font-size: 1.76rem; }
+  #wavelength { height: 1.72rem; margin-top: 0.36rem; }
+  .range-ends { font-size: 0.73rem; }
+  .select-wrap { margin-top: 0.4rem; }
+  select { min-height: 2.68rem; font-size: 0.95rem; }
+  .counter { align-self: stretch; padding: 0.7rem 0.82rem 0.76rem; }
+  .counter-heading { font-size: 0.82rem; }
+  .counter-value { font-size: 0.84rem; }
+  .counter-value strong { font-size: 2.12rem; }
+  progress { height: 0.37rem; margin-top: 0.36rem; }
+  .actions { align-self: stretch; gap: 0.5rem; }
+  .actions button { min-height: 2.8rem; font-size: 0.98rem; }
+  .setup { margin-top: 0; padding-top: 1rem; }
+  .setup h3 { font-size: 0.97rem; }
+  .setup dl { gap: 0.34rem; }
+  .setup dl > div { font-size: 0.92rem; line-height: 1.72; }
+
+  .showcase-grid {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0.72rem;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .depth-card { min-height: 0; }
+  .depth-stage { flex: 1; height: auto; min-height: 0; }
+}
+
+@media (max-width: 78rem) {
+  .depth-card h2 small { display: none; }
+}
+
+@media (max-width: 44rem) {
+  :root { --title-size: 1.62rem; }
+  .site-shell { width: min(100% - 1.35rem, var(--shell-max)); }
+  .site-header { padding-top: 0.46rem; }
+  .site-header-inner { min-height: 4.5rem; padding: 0.52rem 0.9rem; border-radius: 0.9rem; }
+  .brand-lockup { gap: 0.72rem; }
+  .brand-lockup h1 { font-size: var(--title-size); }
+  .depth-stage { height: clamp(15.5rem, 68vw, 19rem); }
+  .depth-gesture { display: none; }
+  .depth-card h2 small { display: none; }
+  .depth-card.is-expanded {
+    width: calc(100vw - 0.75rem);
+    height: calc(100vh - 0.75rem);
+  }
+}
+
+@media (max-width: 36rem) {
+  .control-deck { padding: 0.78rem; gap: 0.68rem 0.8rem; }
+  .deck-title { grid-column: 1 / -1; }
+  .wavelength-field,
+  .target-field { grid-column: auto; }
+  .counter,
+  .actions { grid-column: 1 / -1; }
+  .depth-head { padding: 0.68rem 0.78rem 0.52rem; }
+  .depth-card h2 { font-size: 1.06rem; }
+  .depth-legend { padding-inline: 0.68rem; }
+  .depth-stage-tools { top: 0.55rem; right: 0.52rem; gap: 0.34rem; }
+  .screen-axis { font-size: 0.64rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  .depth-expand-backdrop { transition: none; }
+}
+
+/* The real control deck moves inside whichever display is enlarged. */
+.expanded-control-slot {
+  flex: none;
+  min-height: 0;
+}
+
+.control-deck.expanded-embedded {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  align-content: center;
+  gap: 0.56rem 0.78rem;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.58rem 0.78rem 0.62rem;
+  border: 0;
+  border-top: 1px solid rgba(124, 177, 210, 0.2);
+  border-bottom: 1px solid rgba(124, 177, 210, 0.17);
+  border-radius: 0;
+  background: rgba(5, 14, 28, 0.82);
+  box-shadow: inset 0 1px rgba(208, 240, 255, 0.045);
+}
+
+.control-deck.expanded-embedded .deck-title,
+.control-deck.expanded-embedded .setup { display: none; }
+
+.control-deck.expanded-embedded .counter,
+.control-deck.expanded-embedded .actions {
+  grid-column: 1 / -1;
+  align-self: stretch;
+}
+
+.control-deck.expanded-embedded .control-field { align-self: center; }
+.control-deck.expanded-embedded .control-field > label,
+.control-deck.expanded-embedded .field-heading label { font-size: 0.78rem; }
+.control-deck.expanded-embedded .wave-readout { font-size: 0.72rem; }
+.control-deck.expanded-embedded .wave-readout strong { font-size: 1.48rem; }
+.control-deck.expanded-embedded #wavelength { height: 1.45rem; margin-top: 0.24rem; }
+.control-deck.expanded-embedded .range-ends { font-size: 0.62rem; }
+.control-deck.expanded-embedded .select-wrap { margin-top: 0.26rem; }
+.control-deck.expanded-embedded select { min-height: 2.2rem; font-size: 0.84rem; }
+.control-deck.expanded-embedded .counter { padding: 0.42rem 0.64rem 0.46rem; }
+.control-deck.expanded-embedded .counter-heading { font-size: 0.7rem; }
+.control-deck.expanded-embedded .counter-value { font-size: 0.72rem; }
+.control-deck.expanded-embedded .counter-value strong { font-size: 1.55rem; }
+.control-deck.expanded-embedded progress { height: 0.28rem; margin-top: 0.24rem; }
+.control-deck.expanded-embedded .actions { gap: 0.4rem; }
+.control-deck.expanded-embedded .actions button { min-height: 2.35rem; font-size: 0.84rem; }
+
+@media (min-width: 70rem) {
+  .control-deck.expanded-embedded {
+    grid-template-columns: minmax(12rem, 1.3fr) minmax(7rem, 0.58fr) minmax(11rem, 0.92fr) auto;
+    gap: 0.82rem 1rem;
+    padding: 0.58rem 1rem 0.62rem;
+  }
+
+  .control-deck.expanded-embedded .counter,
+  .control-deck.expanded-embedded .actions { grid-column: auto; }
+
+  .control-deck.expanded-embedded .actions button { min-width: 4.4rem; }
+}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-shell site-header-inner">
+      <div class="brand-lockup">
+        <span class="slit-mark" aria-hidden="true"></span>
+        <div>
+          <h1>双缝干涉的两种描述</h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-shell dashboard">
+    <section class="control-deck" aria-labelledby="controls-title">
+      <div class="deck-title">
+        <h2 id="controls-title">实验设置</h2>
+      </div>
+
+      <div class="control-field wavelength-field">
+        <div class="field-heading">
+          <label for="wavelength" title="左侧按光波波长 λ 解释，右侧按电子德布罗意波长 λ=h/p 解释，并采用同一数值作教学对照。">波长 <span class="symbol">λ</span></label>
+          <span class="wave-readout"><strong id="wavelength-value">550</strong> nm</span>
+        </div>
+        <input type="range" id="wavelength" min="400" max="700" step="1" value="550" aria-valuetext="550 纳米">
+        <div class="range-ends" aria-hidden="true"><span>400 nm</span><span>700 nm</span></div>
+      </div>
+
+      <div class="control-field target-field">
+        <label for="target-count">目标探测数</label>
+        <div class="select-wrap">
+          <select id="target-count" aria-describedby="target-help">
+            <option value="100">100</option>
+            <option value="1000">1,000</option>
+            <option value="5000">5,000</option>
+            <option value="10000" selected>10,000</option>
+            <option value="50000">50,000</option>
+            <option value="100000">100,000</option>
+          </select>
+        </div>
+        <span id="target-help" class="sr-only">计入单电子探测屏内的落点</span>
+      </div>
+
+      <div class="counter" id="counter" data-state="idle">
+        <div class="counter-heading">
+          <span>已探测</span>
+          <span id="run-status" class="run-status" role="status">待开始</span>
+        </div>
+        <div class="counter-value">
+          <strong id="detected-count">0</strong>
+          <span>/ <span id="counter-target">10,000</span></span>
+        </div>
+        <progress id="run-progress" max="10000" value="0" aria-label="电子探测进度"></progress>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="start-button" class="primary-button">开始</button>
+        <button type="button" id="pause-button" class="quiet-button" disabled>暂停</button>
+        <button type="button" id="clear-button" class="quiet-button">清屏</button>
+      </div>
+
+      <section class="setup" aria-labelledby="setup-title">
+        <h3 id="setup-title">固定实验参数</h3>
+        <dl>
+          <div><dt>单缝宽度 <span class="symbol">a</span></dt><dd>40 μm</dd></div>
+          <div><dt>两缝中心距 <span class="symbol">d</span></dt><dd>160 μm</dd></div>
+          <div><dt>缝到屏的距离 <span class="symbol">L</span></dt><dd>1.0 m</dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <section class="showcase-grid" aria-label="四个同步的实验展示框">
+      <article class="depth-card depth-optical" data-depth-scene="optical" data-expand-scene="optical" aria-labelledby="optical-3d-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="optical-3d-title">惠更斯–菲涅耳 <small>光波如何叠加</small></h2>
+          </div>
+          <span class="depth-chip" id="optical-3d-status" data-state="loading" role="status">准备中</span>
+        </header>
+        <div class="depth-stage">
+          <canvas id="optical-3d-canvas" role="img" aria-label="三维侧面波场：平面波从左侧射向双缝，缝口的子波向右传播并叠加，最右侧探测屏显示与下方一致的光强条纹。可拖动旋转视角。">
+            三维惠更斯–菲涅耳波场演示。
+          </canvas>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-reset-button" data-depth-scene="optical" aria-label="重置光学三维视角">重置视角</button>
+            <button type="button" class="depth-expand-button" data-expand-scene="optical" aria-expanded="false" aria-label="放大光学三维视图" title="放大光学三维视图">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+          <div class="depth-fallback" data-depth-scene="optical" hidden>
+            <strong>三维光学视图暂不可用</strong>
+            <span class="depth-fallback-detail">浏览器未能启用 WebGL2；其他展示与原有实验仍可正常使用。</span>
+          </div>
+        </div>
+        <footer class="depth-legend">
+          <span><i class="depth-swatch depth-trough"></i>波谷</span>
+          <span><i class="depth-swatch depth-crest"></i>波峰</span>
+          <span><i class="depth-arc"></i>缝口代表性子波</span>
+          <span class="depth-gesture">拖动旋转 · 滚轮缩放</span>
+        </footer>
+      </article>
+
+      <article class="depth-card depth-probability" data-depth-scene="probability" data-expand-scene="probability" aria-labelledby="probability-3d-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="probability-3d-title" title="右侧为电子干涉：把波长滑块数值按电子德布罗意波长 λ=h/p 解释。">电子干涉 <small>物质波如何抵达</small></h2>
+          </div>
+          <span class="depth-chip" id="probability-3d-status" data-state="idle" role="status">待开始 · 代表性电子波包</span>
+        </header>
+        <div class="depth-stage">
+          <canvas id="probability-3d-canvas" role="img" aria-label="三维电子干涉演示：单电子的物质波从左侧入射，经过双缝后分成相干的两部分并发生干涉，探测屏上的每一次闪光对应下方单电子探测屏上的真实落点。可拖动旋转视角。">
+            三维电子物质波干涉演示。
+          </canvas>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-reset-button" data-depth-scene="probability" aria-label="重置电子干涉三维视角">重置视角</button>
+            <button type="button" class="depth-expand-button" data-expand-scene="probability" aria-expanded="false" aria-label="放大电子干涉三维视图" title="放大电子干涉三维视图">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+          <div class="depth-fallback" data-depth-scene="probability" hidden>
+            <strong>三维电子干涉视图暂不可用</strong>
+            <span class="depth-fallback-detail">浏览器未能启用 WebGL2；其他展示与原有实验仍可正常使用。</span>
+          </div>
+        </div>
+        <footer class="depth-legend depth-legend-probability">
+          <span><i class="depth-hill"></i>高度/亮度＝电子概率密度</span>
+          <span><i class="depth-swatch depth-phase"></i>颜色＝波函数相位</span>
+          <span class="depth-count progress-count" title="探测进度＝已探测次数 ÷ 目标次数。程序采用分阶段自动加速：先慢速显示单个落点，随后逐步加快以累积条纹。">探测进度 <strong id="depth-detected-count">0</strong> / <span id="depth-target-count">10,000</span></span>
+        </footer>
+        <progress id="depth-progress" class="depth-progress" max="10000" value="0" aria-label="电子干涉的探测进度：已探测次数占目标次数的比例；程序分阶段自动加速" title="探测进度＝已探测次数 ÷ 目标次数。分阶段自动加速（先慢后快）是为了先看清单个落点，再快速累积条纹。"></progress>
+      </article>
+
+      <article class="depth-card screen-card screen-optical" data-expand-scene="optics2d" aria-labelledby="optics-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="optics-title">连续光强屏 <small>惠更斯–菲涅耳</small></h2>
+          </div>
+          <span class="depth-chip" data-state="ready">光强分布</span>
+        </header>
+        <div class="depth-stage screen-stage">
+          <canvas id="optics-canvas" class="screen-canvas" role="img" aria-label="连续光强探测屏正视图。横向范围负 30 至正 30 毫米，暖金色竖直亮纹表示光强较大的区域，暗带表示相消。">
+            连续光强探测屏。
+          </canvas>
+          <div class="screen-axis" aria-hidden="true"><span>−30 mm</span><span>0</span><span>＋30 mm</span></div>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-expand-button" data-expand-scene="optics2d" aria-expanded="false" aria-label="放大连续光强屏" title="放大连续光强屏">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <footer class="depth-legend">
+          <span><i class="screen-key key-bright"></i>亮纹 · 相长</span>
+          <span><i class="screen-key key-dark"></i>暗纹 · 相消</span>
+          <span class="depth-gesture">连续光强 · 随波长更新</span>
+        </footer>
+      </article>
+
+      <article class="depth-card screen-card screen-probability" data-expand-scene="screen2d" aria-labelledby="screen-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="screen-title" title="逐个记录单电子在探测屏上的落点，金色亮点由玻恩规则概率抽样产生。">单电子探测屏 <small>玻恩概率抽样</small></h2>
+          </div>
+          <span class="depth-chip" id="screen-2d-status" data-state="idle" role="status">待开始</span>
+        </header>
+        <div class="depth-stage screen-stage">
+          <canvas id="screen-canvas" class="screen-canvas" role="img" aria-label="单电子探测屏正视图。横向范围负 30 至正 30 毫米，每个暖金色亮点代表一次单电子探测事件。">
+            单电子探测屏。每个亮点代表一次单电子探测事件。
+          </canvas>
+          <div class="screen-axis" aria-hidden="true"><span>−30 mm</span><span>0</span><span>＋30 mm</span></div>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-expand-button" data-expand-scene="screen2d" aria-expanded="false" aria-label="放大单电子探测屏" title="放大单电子探测屏">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <footer class="depth-legend">
+          <span><i class="depth-dot"></i>每个亮点＝一次单电子探测</span>
+          <span><i class="screen-key key-fringe"></i>密集处概率高</span>
+          <span class="depth-count progress-count" title="探测进度＝已探测次数 ÷ 目标次数。程序采用分阶段自动加速：先慢速显示单个落点，随后逐步加快以累积条纹。">探测进度 <strong id="screen2d-detected-count">0</strong> / <span id="screen2d-target-count">10,000</span></span>
+        </footer>
+        <progress id="screen-2d-progress" class="depth-progress screen-progress" max="10000" value="0" aria-label="单电子探测屏的探测进度：已探测次数占目标次数的比例；程序分阶段自动加速" title="探测进度＝已探测次数 ÷ 目标次数。分阶段自动加速（先慢后快）是为了先看清单个落点，再快速累积条纹。"></progress>
+      </article>
+    </section>
+  </main>
+
+  <div class="depth-expand-backdrop" aria-hidden="true"></div>
+  <noscript><p class="noscript-message">请启用浏览器的 JavaScript 来运行双缝干涉模拟。</p></noscript>
+  <script>
+"use strict";
+
+(function () {
+  const PARAMETERS = Object.freeze({
+    defaultWavelengthNm: 550,
+    minWavelengthNm: 400,
+    maxWavelengthNm: 700,
+    slitWidthM: 40e-6,
+    slitSeparationM: 160e-6,
+    screenDistanceM: 1,
+    screenMinM: -30e-3,
+    screenMaxM: 30e-3,
+    binCount: 1200,
+    groupCount: 60,
+    samplesPerSlit: 100,
+  });
+
+  const {
+    defaultWavelengthNm, minWavelengthNm, maxWavelengthNm,
+    slitWidthM, slitSeparationM, screenDistanceM, screenMinM,
+    screenMaxM, binCount, groupCount, samplesPerSlit,
+  } = PARAMETERS;
+  const apertureStepM = slitWidthM / samplesPerSlit;
+  const screenStepM = (screenMaxM - screenMinM) / binCount;
+  const binsPerGroup = binCount / groupCount;
+  const fieldScale = apertureStepM / (2 * slitWidthM);
+  const sourcePositionsM = new Float64Array(2 * samplesPerSlit);
+
+  for (let slit = 0; slit < 2; slit += 1) {
+    const centerM = (slit - 0.5) * slitSeparationM;
+    for (let source = 0; source < samplesPerSlit; source += 1) {
+      const offsetM = (source + 0.5) * apertureStepM - slitWidthM / 2;
+      sourcePositionsM[slit * samplesPerSlit + source] = centerM + offsetM;
+    }
+  }
+
+  function toWavelengthM(wavelengthNm) {
+    if (!Number.isFinite(wavelengthNm) || wavelengthNm < minWavelengthNm || wavelengthNm > maxWavelengthNm) {
+      throw new RangeError(`波长须在 ${minWavelengthNm}–${maxWavelengthNm} nm 内`);
+    }
+    return wavelengthNm * 1e-9;
+  }
+
+  function screenBinCenterM(bin) {
+    return screenMinM + (bin + 0.5) * screenStepM;
+  }
+
+  function opticalPathDifference(xM, uM) {
+    // 小角度夫琅禾费近似下，相对从 u=0 出发的参考光程。
+    return -xM * uM / screenDistanceM;
+  }
+
+  function sumOpticalField(xM, wavenumber, start, end) {
+    let realSum = 0;
+    let imaginarySum = 0;
+
+    for (let source = start; source < end; source += 1) {
+      const phase = wavenumber * opticalPathDifference(xM, sourcePositionsM[source]);
+      realSum += Math.cos(phase);
+      imaginarySum += Math.sin(phase);
+    }
+
+    return { real: fieldScale * realSum, imaginary: fieldScale * imaginarySum };
+  }
+
+  function sumOpticalIntensity(xM, wavenumber) {
+    const { real, imaginary } = sumOpticalField(xM, wavenumber, 0, sourcePositionsM.length);
+    return real ** 2 + imaginary ** 2;
+  }
+
+  function opticalSlitFields(xM, wavelengthNm = defaultWavelengthNm) {
+    const wavenumber = 2 * Math.PI / toWavelengthM(wavelengthNm);
+    return {
+      left: sumOpticalField(xM, wavenumber, 0, samplesPerSlit),
+      right: sumOpticalField(xM, wavenumber, samplesPerSlit, sourcePositionsM.length),
+    };
+  }
+
+  function opticalIntensity(xM, wavelengthNm = defaultWavelengthNm) {
+    const wavenumber = 2 * Math.PI / toWavelengthM(wavelengthNm);
+    return sumOpticalIntensity(xM, wavenumber);
+  }
+
+  function buildOpticalPattern(wavelengthNm = defaultWavelengthNm) {
+    const wavenumber = 2 * Math.PI / toWavelengthM(wavelengthNm);
+    const centersM = new Float64Array(binCount);
+    const intensities = new Float64Array(binCount);
+    const groupShares = new Float64Array(groupCount);
+    let totalIntensity = 0;
+
+    for (let bin = 0; bin < binCount; bin += 1) {
+      const xM = screenBinCenterM(bin);
+      const intensity = sumOpticalIntensity(xM, wavenumber);
+      centersM[bin] = xM;
+      intensities[bin] = intensity;
+      groupShares[Math.floor(bin / binsPerGroup)] += intensity;
+      totalIntensity += intensity;
+    }
+
+    // 确定性的各组光强份额，便于与同一区间的探测概率比较。
+    for (let group = 0; group < groupCount; group += 1) {
+      groupShares[group] /= totalIntensity;
+    }
+
+    return { wavelengthNm, stepM: screenStepM, centersM, intensities, groupShares };
+  }
+
+  function apertureFourierAmplitude(xM, wavenumber) {
+    // 单光子横向空间态在两个缝内等幅同相。解析傅里叶变换
+    // 在 q=kx/L 处相对于 q=0 的振幅等于 sinc(qa/2) cos(qd/2)。
+    const transverseWavenumber = wavenumber * xM / screenDistanceM;
+    const slitArgument = transverseWavenumber * slitWidthM / 2;
+    const slitTransform = slitArgument === 0 ? 1 : Math.sin(slitArgument) / slitArgument;
+    return slitTransform * Math.cos(transverseWavenumber * slitSeparationM / 2);
+  }
+
+  function bornAmplitude(xM, wavelengthNm = defaultWavelengthNm) {
+    const wavenumber = 2 * Math.PI / toWavelengthM(wavelengthNm);
+    return apertureFourierAmplitude(xM, wavenumber);
+  }
+
+  function buildBornDistribution(wavelengthNm = defaultWavelengthNm) {
+    const wavenumber = 2 * Math.PI / toWavelengthM(wavelengthNm);
+    const centersM = new Float64Array(binCount);
+    const relativeWeights = new Float64Array(binCount);
+    const probabilities = new Float64Array(binCount);
+    const cumulative = new Float64Array(binCount);
+    const groupProbabilities = new Float64Array(groupCount);
+    let totalWeight = 0;
+
+    for (let bin = 0; bin < binCount; bin += 1) {
+      const xM = screenBinCenterM(bin);
+      const amplitude = apertureFourierAmplitude(xM, wavenumber);
+      const weight = amplitude ** 2;
+      centersM[bin] = xM;
+      relativeWeights[bin] = weight;
+      totalWeight += weight;
+      cumulative[bin] = totalWeight;
+    }
+
+    // 玻恩规则给出探测概率。等宽分箱时共同的区间宽度在归一化时相消。
+    for (let bin = 0; bin < binCount; bin += 1) {
+      const probability = relativeWeights[bin] / totalWeight;
+      probabilities[bin] = probability;
+      cumulative[bin] /= totalWeight;
+      groupProbabilities[Math.floor(bin / binsPerGroup)] += probability;
+    }
+
+    return {
+      wavelengthNm,
+      stepM: screenStepM,
+      centersM,
+      relativeWeights,
+      probabilities,
+      cumulative,
+      groupProbabilities,
+    };
+  }
+
+  function drawUniform(random) {
+    const value = random();
+    if (typeof value !== "number" || !(value >= 0 && value < 1)) {
+      throw new RangeError("随机数须在 [0, 1) 区间内");
+    }
+    return value;
+  }
+
+  function sampleDetection(distribution, random = Math.random) {
+    const { cumulative } = distribution;
+    const choice = drawUniform(random);
+    let lower = 0;
+    let upper = cumulative.length - 1;
+
+    // 查找严格大于随机数的首项，跳过累计值相同的零概率区间。
+    while (lower < upper) {
+      const middle = Math.floor((lower + upper) / 2);
+      if (choice < cumulative[middle]) {
+        upper = middle;
+      } else {
+        lower = middle + 1;
+      }
+    }
+
+    return {
+      xM: screenMinM + (lower + drawUniform(random)) * distribution.stepM,
+      y: drawUniform(random),
+      group: Math.floor(lower / binsPerGroup),
+    };
+  }
+
+  const physics = Object.freeze({
+    PARAMETERS,
+    opticalPathDifference,
+    opticalSlitFields,
+    opticalIntensity,
+    buildOpticalPattern,
+    bornAmplitude,
+    buildBornDistribution,
+    sampleDetection,
+  });
+
+  if (typeof module === "object" && module.exports) {
+    module.exports = physics;
+  } else {
+    globalThis.DoubleSlitPhysics = physics;
+  }
+})();
+  </script>
+
+  <script>
+"use strict";
+
+/*
+ * Worker entry for the added 3D layer.
+ *
+ * The function below is deliberately self-contained. The page serialises it
+ * with Function.prototype.toString() and starts it from a local Blob URL. That
+ * keeps the original "double-click index.html and work offline" behaviour and
+ * avoids file:// restrictions on fetching a separate worker script.
+ */
+(function (global) {
+  function doubleSlitDepthWorkerMain() {
+    "use strict";
+
+    const TAU = 2 * Math.PI;
+    const BENCH = Object.freeze({
+      visualWavelengthAt550Nm: 0.26,
+      referenceWavelengthNm: 550,
+      slitWidth: 1.0,
+      slitSeparation: 5.0,
+      propagationLength: 16.0,
+      transverseHalfSpan: 6.0,
+    });
+
+    function computeOpticalRows(parameters) {
+      const {
+        fieldW, fieldH, sourceCount, wavelengthNm, rowStart, rowEnd,
+      } = parameters;
+      const valid = Number.isFinite(wavelengthNm) && wavelengthNm >= 400 && wavelengthNm <= 700 &&
+        [fieldW, fieldH, sourceCount, rowStart, rowEnd].every(Number.isInteger) &&
+        fieldW >= 32 && fieldH >= 16 && sourceCount >= 2 && sourceCount % 2 === 0 &&
+        rowStart >= 0 && rowEnd <= fieldH && rowStart < rowEnd;
+      if (!valid) throw new RangeError("无效的三维波场计算参数");
+
+      const start = performance.now();
+      const rowCount = rowEnd - rowStart;
+      const visualWavelength = BENCH.visualWavelengthAt550Nm * wavelengthNm / BENCH.referenceWavelengthNm;
+      const k = TAU / visualWavelength;
+      const sourcesPerSlit = sourceCount / 2;
+      const sourceStep = BENCH.slitWidth / sourcesPerSlit;
+      const sourceX = new Float64Array(sourceCount);
+      for (let slit = 0; slit < 2; slit += 1) {
+        const slitCenter = (slit - 0.5) * BENCH.slitSeparation;
+        for (let source = 0; source < sourcesPerSlit; source += 1) {
+          sourceX[slit * sourcesPerSlit + source] =
+            slitCenter + (source + 0.5) * sourceStep - BENCH.slitWidth / 2;
+        }
+      }
+
+      // Each texel stores normalised Re(E), Im(E) in a two-channel float texture.
+      // Rows are independent so a pool of workers can compute them in parallel.
+      const field = new Float32Array(fieldW * rowCount * 2);
+      const xStep = (2 * BENCH.transverseHalfSpan) / (fieldW - 1);
+      const zStep = BENCH.propagationLength / fieldH;
+      let sourceComputations = 0;
+
+      for (let row = rowStart; row < rowEnd; row += 1) {
+        const z = (row + 0.5) * zStep;
+        const rowOffset = (row - rowStart) * fieldW * 2;
+        let rowPeak = 0;
+
+        for (let column = 0; column < fieldW; column += 1) {
+          const x = -BENCH.transverseHalfSpan + column * xStep;
+          let real = 0;
+          let imaginary = 0;
+          for (let source = 0; source < sourceCount; source += 1) {
+            const dx = x - sourceX[source];
+            const radius = Math.sqrt(dx * dx + z * z);
+            const phase = k * radius;
+            const amplitude = 1 / Math.sqrt(radius);
+            real += amplitude * Math.cos(phase);
+            imaginary += amplitude * Math.sin(phase);
+            sourceComputations += 1;
+          }
+          const offset = rowOffset + column * 2;
+          field[offset] = real;
+          field[offset + 1] = imaginary;
+          const magnitude = Math.hypot(real, imaginary);
+          if (magnitude > rowPeak) rowPeak = magnitude;
+        }
+
+        // Visual normalisation per propagation slice makes weak far-field
+        // interference visible while preserving relative strength inside a slice.
+        const inversePeak = rowPeak > 1e-12 ? 1 / rowPeak : 0;
+        for (let column = 0; column < fieldW; column += 1) {
+          const offset = rowOffset + column * 2;
+          field[offset] *= inversePeak;
+          field[offset + 1] *= inversePeak;
+        }
+      }
+
+      return {
+        field,
+        rowStart,
+        rowEnd,
+        computeMs: performance.now() - start,
+        sourceComputations,
+        visualWavelength,
+      };
+    }
+
+    self.onmessage = (event) => {
+      const { id, kind, parameters } = event.data || {};
+      try {
+        if (kind !== "optical-rows") throw new RangeError("未知的三维波场任务");
+        const result = computeOpticalRows(parameters);
+        self.postMessage({ id, ok: true, ...result }, [result.field.buffer]);
+      } catch (error) {
+        self.postMessage({ id, ok: false, error: String(error && error.stack || error) });
+      }
+    };
+  }
+
+  global.DoubleSlitDepthWorkerMain = doubleSlitDepthWorkerMain;
+})(typeof self !== "undefined" ? self : globalThis);
+
+const createWaveFieldWorkerPool = function (size, sourceCount) {
+  const slots = Array.from({ length: size }, () => ({ worker: null, pending: null }));
+  const factory = window.DoubleSlitDepthWorkerMain;
+  if (typeof factory !== "function") throw new Error("三维波场 Worker 入口未加载");
+  const source = `(${factory.toString()})();`;
+  const blobUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+  let requestId = 1;
+
+  function ensureWorker(slot) {
+    if (slot.worker) return slot.worker;
+    const worker = new Worker(blobUrl);
+    slot.worker = worker;
+    worker.addEventListener("message", (event) => {
+      const message = event.data || {};
+      const pending = slot.pending;
+      if (!pending || pending.id !== message.id) return;
+      slot.pending = null;
+      if (message.ok) pending.resolve(message);
+      else pending.reject(new Error(message.error || "三维波场计算失败"));
+    });
+    worker.addEventListener("error", (event) => {
+      const pending = slot.pending;
+      slot.pending = null;
+      if (pending) pending.reject(new Error(event.message || "三维波场 Worker 发生错误"));
+      slot.worker = null;
+      worker.terminate();
+    });
+    return worker;
+  }
+
+  function requestRows(slotIndex, parameters) {
+    return new Promise((resolve, reject) => {
+      try {
+        const slot = slots[slotIndex];
+        const worker = ensureWorker(slot);
+        const id = requestId++;
+        slot.pending = { id, resolve, reject };
+        worker.postMessage({ id, kind: "optical-rows", parameters });
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async function computeField(profile, wavelengthNm) {
+    const start = performance.now();
+    const active = Math.min(size, profile.fieldH);
+    const baseRows = Math.floor(profile.fieldH / active);
+    const extra = profile.fieldH % active;
+    const tasks = [];
+    let rowStart = 0;
+    for (let slot = 0; slot < active; slot += 1) {
+      const rows = baseRows + (slot < extra ? 1 : 0);
+      const rowEnd = rowStart + rows;
+      tasks.push(requestRows(slot, {
+        fieldW: profile.fieldW,
+        fieldH: profile.fieldH,
+        sourceCount,
+        wavelengthNm,
+        rowStart,
+        rowEnd,
+      }));
+      rowStart = rowEnd;
+    }
+    const parts = await Promise.all(tasks);
+    const field = new Float32Array(profile.fieldW * profile.fieldH * 2);
+    for (const part of parts) {
+      field.set(part.field, part.rowStart * profile.fieldW * 2);
+    }
+    return {
+      field,
+      quality: profile.id,
+      fieldW: profile.fieldW,
+      fieldH: profile.fieldH,
+      wavelengthNm,
+      workerCount: active,
+      wallMs: performance.now() - start,
+      maxWorkerMs: Math.max(...parts.map((part) => part.computeMs)),
+      sumWorkerMs: parts.reduce((sum, part) => sum + part.computeMs, 0),
+      sourceComputations: parts.reduce((sum, part) => sum + part.sourceComputations, 0),
+    };
+  }
+
+  return {
+    computeField,
+    dispose() {
+      for (const slot of slots) {
+        if (slot.worker) slot.worker.terminate();
+        slot.worker = null;
+      }
+      URL.revokeObjectURL(blobUrl);
+    },
+  };
+};
+  </script>
+
+  <script>
+"use strict";
+
+/*
+ * Shared constants and small WebGL2 helpers for the two added side-view scenes.
+ * Everything is local and dependency-free so the original offline workflow stays intact.
+ */
+(function (global) {
+  const TAU = 2 * Math.PI;
+
+  const BENCH = Object.freeze({
+    visualWavelengthAt550Nm: 0.26,
+    referenceWavelengthNm: 550,
+    slitWidth: 1.0,
+    slitSeparation: 5.0,
+    propagationLength: 16.0,
+    transverseHalfSpan: 6.0,
+    sourceCount: 200,
+  });
+
+  const WORLD_SCALE = 0.7;
+  const STAGE = Object.freeze({
+    barrierX: -4.8,
+    screenX: 6.4,
+    incomingStart: -7.25,
+    incomingEnd: -4.86,
+    propagationMin: -4.74,
+    propagationMax: 6.4,
+    transverseHalf: BENCH.transverseHalfSpan * WORLD_SCALE,
+    opticalHeight: 0.8,
+    incomingOpticalHeight: 0.31,
+    probabilityHeight: 1.28,
+    screenHalfHeight: 2.08,
+    detectorHalfHeight: 1.92,
+    screenSurfaceX: 6.5,
+    detectionPointX: 6.58,
+    waveletOverlayY: 0.98,
+  });
+
+  const QUALITY = Object.freeze({
+    preview: Object.freeze({ id: "preview", label: "快速预览", fieldW: 320, fieldH: 160 }),
+    final: Object.freeze({ id: "final", label: "精细", fieldW: 800, fieldH: 400 }),
+  });
+
+  function perspective(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0,
+    ]);
+  }
+
+  function lookAt(eye, target, up) {
+    let zx = eye[0] - target[0];
+    let zy = eye[1] - target[1];
+    let zz = eye[2] - target[2];
+    const zLength = Math.hypot(zx, zy, zz) || 1;
+    zx /= zLength; zy /= zLength; zz /= zLength;
+
+    let xx = up[1] * zz - up[2] * zy;
+    let xy = up[2] * zx - up[0] * zz;
+    let xz = up[0] * zy - up[1] * zx;
+    const xLength = Math.hypot(xx, xy, xz) || 1;
+    xx /= xLength; xy /= xLength; xz /= xLength;
+
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+      1,
+    ]);
+  }
+
+  function multiply(a, b) {
+    const out = new Float32Array(16);
+    for (let column = 0; column < 4; column += 1) {
+      for (let row = 0; row < 4; row += 1) {
+        out[column * 4 + row] =
+          a[row] * b[column * 4] +
+          a[4 + row] * b[column * 4 + 1] +
+          a[8 + row] * b[column * 4 + 2] +
+          a[12 + row] * b[column * 4 + 3];
+      }
+    }
+    return out;
+  }
+
+  function cameraEye(camera) {
+    const cosPitch = Math.cos(camera.pitch);
+    return [
+      camera.target[0] + camera.distance * Math.sin(camera.yaw) * cosPitch,
+      camera.target[1] + camera.distance * Math.sin(camera.pitch),
+      camera.target[2] + camera.distance * Math.cos(camera.yaw) * cosPitch,
+    ];
+  }
+
+  function cameraViewProjection(camera, aspect) {
+    const projection = perspective(38 * Math.PI / 180, aspect, 0.1, 90);
+    const view = lookAt(cameraEye(camera), camera.target, [0, 1, 0]);
+    return multiply(projection, view);
+  }
+
+  function bindOrbit(canvas, camera) {
+    const home = { yaw: camera.yaw, pitch: camera.pitch, distance: camera.distance, target: [...camera.target] };
+    let drag = null;
+    canvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) { /* optional */ }
+      canvas.classList.add("is-dragging");
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      camera.yaw -= dx * 0.005;
+      camera.pitch = Math.max(0.1, Math.min(1.25, camera.pitch + dy * 0.004));
+    });
+    const finish = (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      drag = null;
+      canvas.classList.remove("is-dragging");
+    };
+    canvas.addEventListener("pointerup", finish);
+    canvas.addEventListener("pointercancel", finish);
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      camera.distance = Math.max(10.5, Math.min(32, camera.distance * Math.exp(event.deltaY * 0.001)));
+    }, { passive: false });
+    return {
+      reset() {
+        camera.yaw = home.yaw;
+        camera.pitch = home.pitch;
+        camera.distance = home.distance;
+        camera.target = [...home.target];
+      },
+    };
+  }
+
+  function createContext(canvas) {
+    return canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: true,
+      depth: true,
+      stencil: false,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: false,
+    });
+  }
+
+  function compileShader(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const info = gl.getShaderInfoLog(shader);
+      gl.deleteShader(shader);
+      throw new Error(`三维着色器编译失败：${info}`);
+    }
+    return shader;
+  }
+
+  function createProgram(gl, vertexSource, fragmentSource, label) {
+    const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
+    const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+    const program = gl.createProgram();
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const info = gl.getProgramInfoLog(program);
+      gl.deleteProgram(program);
+      throw new Error(`三维着色器链接失败${label ? `（${label}）` : ""}：${info}`);
+    }
+    return program;
+  }
+
+  function uniformLocations(gl, program, names) {
+    const result = {};
+    for (const name of names) result[name] = gl.getUniformLocation(program, name);
+    return result;
+  }
+
+  function createSurfaceMesh(gl, columns, rows) {
+    const vertices = new Float32Array(columns * rows * 4);
+    let pointer = 0;
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        // Attribute 0 samples the RG32F field texture at texel-safe positions
+        // independent of whether the preview or final texture is uploaded.
+        vertices[pointer] = (column + 0.5) / columns;
+        vertices[pointer + 1] = (row + 0.5) / rows;
+        vertices[pointer + 2] = column / (columns - 1);
+        vertices[pointer + 3] = row / (rows - 1);
+        pointer += 4;
+      }
+    }
+
+    const triangles = (columns - 1) * (rows - 1) * 2;
+    const indices = new Uint32Array(triangles * 3);
+    let cursor = 0;
+    for (let row = 0; row < rows - 1; row += 1) {
+      for (let column = 0; column < columns - 1; column += 1) {
+        const topLeft = row * columns + column;
+        const topRight = topLeft + 1;
+        const bottomLeft = topLeft + columns;
+        const bottomRight = bottomLeft + 1;
+        indices[cursor] = topLeft;
+        indices[cursor + 1] = topRight;
+        indices[cursor + 2] = bottomLeft;
+        indices[cursor + 3] = topRight;
+        indices[cursor + 4] = bottomRight;
+        indices[cursor + 5] = bottomLeft;
+        cursor += 6;
+      }
+    }
+
+    const vao = gl.createVertexArray();
+    const vertexBuffer = gl.createBuffer();
+    const indexBuffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    return { vao, vertexBuffer, indexBuffer, indexCount: indices.length, vertexCount: columns * rows, triangles };
+  }
+
+  function createUvQuad(gl) {
+    const vao = gl.createVertexArray();
+    const buffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    return { vao, buffer };
+  }
+
+  function createFieldTexture(gl, floatLinear) {
+    const filter = floatLinear ? gl.LINEAR : gl.NEAREST;
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    return texture;
+  }
+
+  function uploadFieldTexture(gl, texture, field, width, height) {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, width, height, 0, gl.RG, gl.FLOAT, field);
+    const error = gl.getError();
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    if (error !== gl.NO_ERROR) throw new Error(`上传波场纹理失败（WebGL ${error}）`);
+  }
+
+  function createPatternTexture(gl) {
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    return texture;
+  }
+
+  function uploadPatternTexture(gl, texture, intensities) {
+    const data = new Uint8Array(intensities.length * 4);
+    for (let index = 0; index < intensities.length; index += 1) {
+      const value = Math.max(0, Math.min(1, intensities[index]));
+      const byte = Math.round(value * 255);
+      const offset = index * 4;
+      data[offset] = byte;
+      data[offset + 1] = byte;
+      data[offset + 2] = byte;
+      data[offset + 3] = 255;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, intensities.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    const error = gl.getError();
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    if (error !== gl.NO_ERROR) throw new Error(`上传探测屏条纹失败（WebGL ${error}）`);
+  }
+
+  function barrierBoxes() {
+    const center = BENCH.slitSeparation * 0.5 * WORLD_SCALE;
+    const halfWidth = BENCH.slitWidth * 0.5 * WORLD_SCALE;
+    const outer = STAGE.transverseHalf;
+    const thickness = 0.09;
+    // Shorter illustrative baffles keep the incoming packet visible while
+    // still showing the two open slits and the opaque material between them.
+    const yMin = -1.28;
+    const yMax = 1.24;
+    const spans = [
+      [-outer, -(center + halfWidth)],
+      [-(center - halfWidth), center - halfWidth],
+      [center + halfWidth, outer],
+    ];
+    return spans.map(([zMin, zMax]) => ({
+      min: [STAGE.barrierX - thickness, yMin, zMin],
+      max: [STAGE.barrierX + thickness, yMax, zMax],
+    }));
+  }
+
+  function createSolidGeometry(gl, boxes) {
+    const values = [];
+    function pushFace(corners, normal) {
+      const order = [0, 1, 2, 0, 2, 3];
+      for (const index of order) {
+        const point = corners[index];
+        values.push(point[0], point[1], point[2], normal[0], normal[1], normal[2]);
+      }
+    }
+    for (const { min, max } of boxes) {
+      const [x0, y0, z0] = min;
+      const [x1, y1, z1] = max;
+      pushFace([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], [1, 0, 0]);
+      pushFace([[x0, y0, z1], [x0, y0, z0], [x0, y1, z0], [x0, y1, z1]], [-1, 0, 0]);
+      pushFace([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0]);
+      pushFace([[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]], [0, -1, 0]);
+      pushFace([[x1, y0, z1], [x0, y0, z1], [x0, y1, z1], [x1, y1, z1]], [0, 0, 1]);
+      pushFace([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1]);
+    }
+    const data = new Float32Array(values);
+    const vao = gl.createVertexArray();
+    const buffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    return { vao, buffer, vertexCount: data.length / 6 };
+  }
+
+  const SOLID_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec3 aPosition;",
+    "layout(location = 1) in vec3 aNormal;",
+    "uniform mat4 uViewProj;",
+    "out vec3 vNormal;",
+    "void main() {",
+    "  vNormal = aNormal;",
+    "  gl_Position = uViewProj * vec4(aPosition, 1.0);",
+    "}",
+  ].join("\n");
+
+  function createSolidProgram(gl) {
+    const fragment = [
+      "#version 300 es",
+      "precision highp float;",
+      "in vec3 vNormal;",
+      "uniform vec3 uColor;",
+      "uniform vec3 uRimColor;",
+      "out vec4 outColor;",
+      "void main() {",
+      "  vec3 normal = normalize(vNormal);",
+      "  vec3 lightDirection = normalize(vec3(-0.35, 0.86, 0.42));",
+      "  float diffuse = abs(dot(normal, lightDirection));",
+      "  float rim = pow(1.0 - abs(normal.z), 2.0);",
+      "  vec3 color = uColor * (0.46 + 0.72 * diffuse) + uRimColor * rim;",
+      "  outColor = vec4(color, 1.0);",
+      "}",
+    ].join("\n");
+    return createProgram(gl, SOLID_VERTEX, fragment, "solid");
+  }
+
+  function drawSolids(gl, program, uniforms, geometry, viewProjection, color, rimColor) {
+    gl.useProgram(program);
+    gl.uniformMatrix4fv(uniforms.viewProjection, false, viewProjection);
+    gl.uniform3fv(uniforms.color, color);
+    gl.uniform3fv(uniforms.rimColor, rimColor);
+    gl.bindVertexArray(geometry.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, geometry.vertexCount);
+    gl.bindVertexArray(null);
+  }
+
+  const DEG2RAD = Math.PI / 180;
+
+  global.Depth3DKit = Object.freeze({
+    TAU, BENCH, STAGE, QUALITY, DEG2RAD,
+    perspective, lookAt, multiply, cameraEye, cameraViewProjection, bindOrbit,
+    createContext, createProgram, uniformLocations,
+    createSurfaceMesh, createUvQuad,
+    createFieldTexture, uploadFieldTexture,
+    createPatternTexture, uploadPatternTexture,
+    barrierBoxes, createSolidGeometry, createSolidProgram, drawSolids,
+  });
+})(window);
+  </script>
+
+  <script>
+"use strict";
+
+/* Added left-hand scene: continuous Huygens-Fresnel side-view wave field. */
+(function (global) {
+  const K = global.Depth3DKit;
+  if (!K) throw new Error("Depth3DKit 尚未加载");
+
+  const WAVE_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "in vec3 vWorld;",
+    "in float vSignal;",
+    "in float vAmplitude;",
+    "uniform vec3 uTroughColor;",
+    "uniform vec3 uCrestColor;",
+    "uniform vec3 uGlowColor;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));",
+    "  vec3 lightDirection = normalize(vec3(-0.35, 0.86, 0.42));",
+    "  float diffuse = abs(dot(normal, lightDirection));",
+    "  float shading = 0.34 + 0.72 * diffuse;",
+    "  float crestMix = smoothstep(-0.78, 0.82, vSignal);",
+    "  vec3 baseColor = mix(uTroughColor, uCrestColor, crestMix);",
+    "  float energy = smoothstep(0.015, 0.72, vAmplitude);",
+    "  vec3 color = baseColor * mix(0.24, 1.0, energy) * shading;",
+    "  float glow = pow(max(vSignal, 0.0), 5.0) * energy;",
+    "  color += uGlowColor * glow * 0.30;",
+    "  color += vec3(0.025, 0.07, 0.115) * (1.0 - energy);",
+    "  outColor = vec4(color, 1.0);",
+    "}",
+  ].join("\n");
+
+  const WAVE_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec2 aFieldUv;",
+    "layout(location = 1) in vec2 aGridUv;",
+    "uniform sampler2D uField;",
+    "uniform mat4 uViewProj;",
+    "uniform float uTurn;",
+    "uniform float uHeight;",
+    "uniform float uPropMin;",
+    "uniform float uPropMax;",
+    "uniform float uTransverseHalf;",
+    "out vec3 vWorld;",
+    "out float vSignal;",
+    "out float vAmplitude;",
+    "const float TAU = 6.283185307179586;",
+    "void main() {",
+    "  vec2 complexField = texture(uField, aFieldUv).rg;",
+    "  float angle = TAU * uTurn;",
+    "  float c = cos(angle);",
+    "  float s = sin(angle);",
+    "  float signal = complexField.r * c - complexField.g * s;",
+    "  float amplitude = length(complexField);",
+    "  float worldX = mix(uPropMin, uPropMax, aGridUv.y);",
+    "  float worldZ = mix(-uTransverseHalf, uTransverseHalf, aGridUv.x);",
+    "  float worldY = signal * uHeight;",
+    "  vWorld = vec3(worldX, worldY, worldZ);",
+    "  vSignal = signal;",
+    "  vAmplitude = amplitude;",
+    "  gl_Position = uViewProj * vec4(vWorld, 1.0);",
+    "}",
+  ].join("\n");
+
+  const INCOMING_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec2 aFieldUv;",
+    "layout(location = 1) in vec2 aGridUv;",
+    "uniform mat4 uViewProj;",
+    "uniform float uTurn;",
+    "uniform float uKWorld;",
+    "uniform float uBarrierX;",
+    "uniform float uIncomingStart;",
+    "uniform float uIncomingEnd;",
+    "uniform float uTransverseHalf;",
+    "uniform float uHeight;",
+    "out vec3 vWorld;",
+    "out float vSignal;",
+    "out float vAmplitude;",
+    "const float TAU = 6.283185307179586;",
+    "void main() {",
+    "  float worldX = mix(uIncomingStart, uIncomingEnd, aGridUv.y);",
+    "  float worldZ = mix(-uTransverseHalf, uTransverseHalf, aGridUv.x);",
+    "  float angle = uKWorld * (worldX - uBarrierX) - TAU * uTurn;",
+    "  float signal = cos(angle);",
+    "  vWorld = vec3(worldX, signal * uHeight, worldZ);",
+    "  vSignal = signal;",
+    "  vAmplitude = 1.0;",
+    "  gl_Position = uViewProj * vec4(vWorld, 1.0);",
+    "}",
+  ].join("\n");
+
+  const SCREEN_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec2 aUv;",
+    "uniform mat4 uViewProj;",
+    "uniform float uScreenX;",
+    "uniform float uTransverseHalf;",
+    "uniform float uHalfHeight;",
+    "out vec2 vUv;",
+    "out vec3 vWorld;",
+    "void main() {",
+    "  vUv = aUv;",
+    "  vWorld = vec3(uScreenX, mix(-uHalfHeight, uHalfHeight, aUv.y), mix(-uTransverseHalf, uTransverseHalf, aUv.x));",
+    "  gl_Position = uViewProj * vec4(vWorld, 1.0);",
+    "}",
+  ].join("\n");
+
+  const SCREEN_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "in vec2 vUv;",
+    "in vec3 vWorld;",
+    "uniform sampler2D uPattern;",
+    "uniform float uProbeU;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  float intensity = texture(uPattern, vec2(vUv.x, 0.5)).r;",
+    "  vec3 base = vec3(0.028, 0.048, 0.078);",
+    "  vec3 gold = vec3(1.0, 0.69, 0.33);",
+    "  vec3 color = base + gold * pow(max(intensity, 0.0), 0.86) * 0.96;",
+    "  float edgeX = min(vUv.x, 1.0 - vUv.x);",
+    "  float edgeY = min(vUv.y, 1.0 - vUv.y);",
+    "  float frame = 1.0 - smoothstep(0.004, 0.017, min(edgeX, edgeY));",
+    "  color += vec3(0.10, 0.34, 0.38) * frame * 0.75;",
+    "  float majorGrid = 1.0 - smoothstep(0.0, 0.008, abs(fract(vUv.y * 8.0 + 0.5) - 0.5));",
+    "  color += vec3(0.055, 0.095, 0.12) * majorGrid * 0.6;",
+    "  float probe = exp(-pow((vUv.x - uProbeU) / 0.007, 2.0));",
+    "  color += vec3(0.40, 0.94, 1.0) * probe * 0.62;",
+    "  outColor = vec4(color, 1.0);",
+    "}",
+  ].join("\n");
+
+  const RING_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec4 aRing;",
+    "uniform mat4 uViewProj;",
+    "uniform float uBarrierX;",
+    "uniform float uOverlayY;",
+    "uniform float uHalfWidth;",
+    "uniform int uSegments;",
+    "out float vAlpha;",
+    "out float vTint;",
+    "void main() {",
+    "  float segment = floor(float(gl_VertexID) * 0.5);",
+    "  float u = segment / float(uSegments);",
+    "  float side = mod(float(gl_VertexID), 2.0) == 0.0 ? -1.0 : 1.0;",
+    "  float angle = mix(-1.5707963267948966, 1.5707963267948966, u);",
+    "  float radius = aRing.y + side * uHalfWidth;",
+    "  vec3 world = vec3(uBarrierX + 0.015 + radius * cos(angle), uOverlayY, aRing.x + radius * sin(angle));",
+    "  vAlpha = aRing.z;",
+    "  vTint = aRing.w;",
+    "  gl_Position = uViewProj * vec4(world, 1.0);",
+    "}",
+  ].join("\n");
+
+  const RING_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "in float vAlpha;",
+    "in float vTint;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  vec3 leftColor = vec3(0.36, 1.0, 0.94);",
+    "  vec3 rightColor = vec3(1.0, 0.55, 0.82);",
+    "  vec3 color = mix(leftColor, rightColor, vTint);",
+    "  outColor = vec4(color * vAlpha, vAlpha);",
+    "}",
+  ].join("\n");
+
+  const RING_SEGMENTS = 56;
+  const MAX_RINGS = 640;
+
+  class OpticalScene3D {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.gl = K.createContext(canvas);
+      if (!this.gl) throw new Error("浏览器或显卡驱动不能创建 WebGL2 上下文");
+      const gl = this.gl;
+      this.floatLinear = Boolean(gl.getExtension("OES_texture_float_linear"));
+      this.camera = { yaw: 0.38, pitch: 0.45, distance: 19.4, target: [0.62, -0.06, 0] };
+      this.orbit = K.bindOrbit(canvas, this.camera);
+      this.turn = 0;
+      this.wavelengthNm = 550;
+      this.probeMm = 0;
+      this.fieldW = 0;
+      this.fieldH = 0;
+      this.patternWidth = 0;
+      this.uploadCount = 0;
+      this.frameCount = 0;
+      this.lastDrawMs = 0;
+      this.ringCount = 0;
+      this.ringGlError = 0;
+
+      this.waveProgram = K.createProgram(gl, WAVE_VERTEX, WAVE_FRAGMENT, "光学波面");
+      this.incomingProgram = K.createProgram(gl, INCOMING_VERTEX, WAVE_FRAGMENT, "入射平面波");
+      this.screenProgram = K.createProgram(gl, SCREEN_VERTEX, SCREEN_FRAGMENT, "光学探测屏");
+      this.ringProgram = K.createProgram(gl, RING_VERTEX, RING_FRAGMENT, "缝口子波");
+      this.solidProgram = K.createSolidProgram(gl);
+
+      this.waveUniforms = K.uniformLocations(gl, this.waveProgram, [
+        "uField", "uViewProj", "uTurn", "uHeight", "uPropMin", "uPropMax", "uTransverseHalf",
+        "uTroughColor", "uCrestColor", "uGlowColor",
+      ]);
+      this.incomingUniforms = K.uniformLocations(gl, this.incomingProgram, [
+        "uViewProj", "uTurn", "uKWorld", "uBarrierX", "uIncomingStart", "uIncomingEnd",
+        "uTransverseHalf", "uHeight", "uTroughColor", "uCrestColor", "uGlowColor",
+      ]);
+      this.screenUniforms = K.uniformLocations(gl, this.screenProgram, [
+        "uViewProj", "uScreenX", "uTransverseHalf", "uHalfHeight", "uPattern", "uProbeU",
+      ]);
+      this.ringUniforms = K.uniformLocations(gl, this.ringProgram, [
+        "uViewProj", "uBarrierX", "uOverlayY", "uHalfWidth", "uSegments",
+      ]);
+      this.solidUniforms = {
+        viewProjection: gl.getUniformLocation(this.solidProgram, "uViewProj"),
+        color: gl.getUniformLocation(this.solidProgram, "uColor"),
+        rimColor: gl.getUniformLocation(this.solidProgram, "uRimColor"),
+      };
+
+      // Mesh resolution is fixed; only the RG32F field texture switches between preview and final.
+      this.waveMesh = K.createSurfaceMesh(gl, 560, 280);
+      this.incomingMesh = K.createSurfaceMesh(gl, 2, 96);
+      this.screenQuad = K.createUvQuad(gl);
+      this.solidGeometry = K.createSolidGeometry(gl, K.barrierBoxes());
+      this.texture = K.createFieldTexture(gl, this.floatLinear);
+      this.patternTexture = K.createPatternTexture(gl);
+
+      this.ringCapacity = MAX_RINGS;
+      this.ringValues = new Float32Array(MAX_RINGS * 4);
+      this.ringVao = gl.createVertexArray();
+      this.ringBuffer = gl.createBuffer();
+      gl.bindVertexArray(this.ringVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.ringBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, this.ringValues.byteLength, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+      gl.vertexAttribDivisor(0, 1);
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
+      this.opticalPalette = {
+        trough: new Float32Array([0.075, 0.33, 0.62]),
+        crest: new Float32Array([1.0, 0.69, 0.32]),
+        glow: new Float32Array([1.0, 0.65, 0.27]),
+      };
+      this.incomingPalette = {
+        trough: new Float32Array([0.035, 0.23, 0.31]),
+        crest: new Float32Array([0.18, 0.79, 0.76]),
+        glow: new Float32Array([0.26, 0.86, 0.8]),
+      };
+      this.solidColor = new Float32Array([0.085, 0.13, 0.19]);
+      this.solidRim = new Float32Array([0.025, 0.095, 0.125]);
+    }
+
+    resetCamera() { this.orbit.reset(); }
+
+    setTurn(turn) {
+      this.turn = Number.isFinite(turn) ? ((turn % 1) + 1) % 1 : 0;
+    }
+
+    setWavelength(wavelengthNm) {
+      if (Number.isFinite(wavelengthNm)) this.wavelengthNm = wavelengthNm;
+    }
+
+    setProbe(positionMm) {
+      if (Number.isFinite(positionMm)) this.probeMm = positionMm;
+    }
+
+    uploadField(field, width, height) {
+      K.uploadFieldTexture(this.gl, this.texture, field, width, height);
+      this.fieldW = width;
+      this.fieldH = height;
+      this.uploadCount += 1;
+    }
+
+    setPattern(pattern) {
+      if (!pattern || !pattern.intensities) return;
+      K.uploadPatternTexture(this.gl, this.patternTexture, pattern.intensities);
+      this.patternWidth = pattern.intensities.length;
+    }
+
+    resize() {
+      const gl = this.gl;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
+      const height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+      if (this.canvas.width !== width || this.canvas.height !== height) {
+        this.canvas.width = width;
+        this.canvas.height = height;
+      }
+      gl.viewport(0, 0, width, height);
+      return width > 2 && height > 2;
+    }
+
+    draw() {
+      if (!this.resize()) return;
+      const gl = this.gl;
+      const start = performance.now();
+      const viewProjection = K.cameraViewProjection(this.camera, this.canvas.width / this.canvas.height);
+
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.clearColor(0.018, 0.035, 0.061, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+
+      this.drawIncoming(viewProjection);
+      if (this.fieldW) this.drawWave(viewProjection);
+      K.drawSolids(gl, this.solidProgram, this.solidUniforms, this.solidGeometry, viewProjection, this.solidColor, this.solidRim);
+      if (this.patternWidth) this.drawScreen(viewProjection);
+      this.drawWavelets(viewProjection);
+
+      this.frameCount += 1;
+      this.lastDrawMs = performance.now() - start;
+    }
+
+    drawIncoming(viewProjection) {
+      const gl = this.gl;
+      const visualWavelength = K.BENCH.visualWavelengthAt550Nm * this.wavelengthNm / K.BENCH.referenceWavelengthNm;
+      const kWorld = K.TAU / (visualWavelength * 0.7);
+      gl.useProgram(this.incomingProgram);
+      gl.uniformMatrix4fv(this.incomingUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.incomingUniforms.uTurn, this.turn);
+      gl.uniform1f(this.incomingUniforms.uKWorld, kWorld);
+      gl.uniform1f(this.incomingUniforms.uBarrierX, K.STAGE.barrierX);
+      gl.uniform1f(this.incomingUniforms.uIncomingStart, K.STAGE.incomingStart);
+      gl.uniform1f(this.incomingUniforms.uIncomingEnd, K.STAGE.incomingEnd);
+      gl.uniform1f(this.incomingUniforms.uTransverseHalf, K.STAGE.transverseHalf);
+      gl.uniform1f(this.incomingUniforms.uHeight, K.STAGE.incomingOpticalHeight);
+      gl.uniform3fv(this.incomingUniforms.uTroughColor, this.incomingPalette.trough);
+      gl.uniform3fv(this.incomingUniforms.uCrestColor, this.incomingPalette.crest);
+      gl.uniform3fv(this.incomingUniforms.uGlowColor, this.incomingPalette.glow);
+      gl.bindVertexArray(this.incomingMesh.vao);
+      gl.drawElements(gl.TRIANGLES, this.incomingMesh.indexCount, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+    }
+
+    drawWave(viewProjection) {
+      const gl = this.gl;
+      gl.useProgram(this.waveProgram);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.texture);
+      gl.uniform1i(this.waveUniforms.uField, 0);
+      gl.uniformMatrix4fv(this.waveUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.waveUniforms.uTurn, this.turn);
+      gl.uniform1f(this.waveUniforms.uHeight, K.STAGE.opticalHeight);
+      gl.uniform1f(this.waveUniforms.uPropMin, K.STAGE.propagationMin);
+      gl.uniform1f(this.waveUniforms.uPropMax, K.STAGE.propagationMax);
+      gl.uniform1f(this.waveUniforms.uTransverseHalf, K.STAGE.transverseHalf);
+      gl.uniform3fv(this.waveUniforms.uTroughColor, this.opticalPalette.trough);
+      gl.uniform3fv(this.waveUniforms.uCrestColor, this.opticalPalette.crest);
+      gl.uniform3fv(this.waveUniforms.uGlowColor, this.opticalPalette.glow);
+      gl.bindVertexArray(this.waveMesh.vao);
+      gl.drawElements(gl.TRIANGLES, this.waveMesh.indexCount, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+    }
+
+    drawScreen(viewProjection) {
+      const gl = this.gl;
+      gl.useProgram(this.screenProgram);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.patternTexture);
+      gl.uniform1i(this.screenUniforms.uPattern, 0);
+      gl.uniformMatrix4fv(this.screenUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.screenUniforms.uScreenX, K.STAGE.screenSurfaceX);
+      gl.uniform1f(this.screenUniforms.uTransverseHalf, K.STAGE.transverseHalf);
+      gl.uniform1f(this.screenUniforms.uHalfHeight, K.STAGE.screenHalfHeight);
+      gl.uniform1f(this.screenUniforms.uProbeU, Math.max(0, Math.min(1, (this.probeMm + 30) / 60)));
+      gl.bindVertexArray(this.screenQuad.vao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindVertexArray(null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+    }
+
+    drawWavelets(viewProjection) {
+      const gl = this.gl;
+      const normalizedWavelength = K.BENCH.visualWavelengthAt550Nm * this.wavelengthNm / K.BENCH.referenceWavelengthNm;
+      const maxNormalizedRadius = 8.8;
+      // A few representative points per slit keep the secondary wavelets legible.
+      // The surface itself still sums all 200 aperture samples from the worker.
+      const offsets = [-0.22, 0, 0.22];
+      const slitCenters = [-K.BENCH.slitSeparation / 2, K.BENCH.slitSeparation / 2];
+      let count = 0;
+      for (let slit = 0; slit < 2; slit += 1) {
+        for (const offset of offsets) {
+          const centerZ = (slitCenters[slit] + offset) * 0.7;
+          for (let crest = 0; crest < 60 && count < this.ringCapacity; crest += 1) {
+            const radiusNormalized = normalizedWavelength * (crest + this.turn);
+            if (radiusNormalized > maxNormalizedRadius) break;
+            if (radiusNormalized < 0.045) continue;
+            const fade = Math.pow(1 - radiusNormalized / maxNormalizedRadius, 1.35);
+            const emerge = Math.min(1, radiusNormalized / 0.38);
+            const alpha = 0.82 * fade * emerge;
+            if (alpha < 0.012) continue;
+            const pointer = count * 4;
+            this.ringValues[pointer] = centerZ;
+            this.ringValues[pointer + 1] = radiusNormalized * 0.7;
+            this.ringValues[pointer + 2] = alpha;
+            this.ringValues[pointer + 3] = slit;
+            count += 1;
+          }
+        }
+      }
+      if (!count) return;
+      this.ringCount = count;
+
+      gl.useProgram(this.ringProgram);
+      gl.uniformMatrix4fv(this.ringUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.ringUniforms.uBarrierX, K.STAGE.barrierX);
+      gl.uniform1f(this.ringUniforms.uOverlayY, K.STAGE.waveletOverlayY);
+      gl.uniform1f(this.ringUniforms.uHalfWidth, 0.032);
+      gl.uniform1i(this.ringUniforms.uSegments, RING_SEGMENTS);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.ringBuffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.ringValues.subarray(0, count * 4));
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.bindVertexArray(this.ringVao);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (RING_SEGMENTS + 1), count);
+      this.ringGlError = gl.getError();
+      gl.bindVertexArray(null);
+      gl.depthMask(true);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+
+    diagnostics() {
+      return {
+        available: true,
+        fieldW: this.fieldW,
+        fieldH: this.fieldH,
+        uploadCount: this.uploadCount,
+        patternWidth: this.patternWidth,
+        turn: this.turn,
+        wavelengthNm: this.wavelengthNm,
+        probeMm: this.probeMm,
+        frameCount: this.frameCount,
+        lastDrawMs: this.lastDrawMs,
+        ringCount: this.ringCount,
+        ringGlError: this.ringGlError,
+        resolution: [this.canvas.width, this.canvas.height],
+      };
+    }
+  }
+
+  global.OpticalScene3D = OpticalScene3D;
+})(window);
+  </script>
+
+  <script>
+"use strict";
+
+/* Added right-hand scene: probability wave packet, phase colouring and real detections. */
+(function (global) {
+  const K = global.Depth3DKit;
+  if (!K) throw new Error("Depth3DKit 尚未加载");
+
+  const TIMELINE = Object.freeze({
+    totalMs: 2800,
+    incomingMs: 900,
+    afterStartMs: 880,
+    afterDurationMs: 1560,
+    afterEndMs: 2440,
+    pulseWidth: 0.088,
+    flashLifeMs: 300,
+  });
+
+  const PROB_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "in vec3 vWorld;",
+    "in float vDensity;",
+    "in float vPhase;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));",
+    "  vec3 lightDirection = normalize(vec3(-0.35, 0.86, 0.42));",
+    "  float diffuse = abs(dot(normal, lightDirection));",
+    "  float shading = 0.36 + 0.74 * diffuse;",
+    "  float phaseMix = 0.5 + 0.5 * cos(vPhase);",
+    "  vec3 cool = vec3(0.12, 0.43, 0.95);",
+    "  vec3 violet = vec3(0.52, 0.31, 0.96);",
+    "  vec3 aqua = vec3(0.13, 0.83, 0.86);",
+    "  vec3 base = mix(cool, violet, phaseMix);",
+    "  float energy = clamp(vDensity, 0.0, 1.0);",
+    "  base = mix(base, aqua, smoothstep(0.2, 0.9, energy) * 0.22);",
+    "  vec3 color = base * mix(0.22, 1.08, energy) * shading;",
+    "  color += vec3(0.15, 0.45, 0.90) * pow(energy, 2.1) * 0.42;",
+    "  color += vec3(0.55, 0.82, 1.0) * pow(energy, 4.0) * 0.26;",
+    "  color += vec3(0.018, 0.025, 0.07) * (1.0 - energy);",
+    "  outColor = vec4(color, 1.0);",
+    "}",
+  ].join("\n");
+
+  const SURFACE_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec2 aFieldUv;",
+    "layout(location = 1) in vec2 aGridUv;",
+    "uniform sampler2D uField;",
+    "uniform mat4 uViewProj;",
+    "uniform float uTurn;",
+    "uniform float uPulseCenter;",
+    "uniform float uPulseWidth;",
+    "uniform float uHeight;",
+    "uniform float uPropMin;",
+    "uniform float uPropMax;",
+    "uniform float uTransverseHalf;",
+    "out vec3 vWorld;",
+    "out float vDensity;",
+    "out float vPhase;",
+    "const float TAU = 6.283185307179586;",
+    "void main() {",
+    "  vec2 complexField = texture(uField, aFieldUv).rg;",
+    "  float amplitude = min(1.0, length(complexField));",
+    "  float offset = (aGridUv.y - uPulseCenter) / uPulseWidth;",
+    "  float pulse = exp(-0.5 * offset * offset);",
+    "  float density = min(1.0, pow(amplitude, 1.15) * pulse);",
+    "  float fieldPhase = atan(complexField.g, complexField.r + 0.0000001);",
+    "  float phase = fieldPhase + TAU * uTurn;",
+    "  float worldX = mix(uPropMin, uPropMax, aGridUv.y);",
+    "  float worldZ = mix(-uTransverseHalf, uTransverseHalf, aGridUv.x);",
+    "  vWorld = vec3(worldX, density * uHeight, worldZ);",
+    "  vDensity = density;",
+    "  vPhase = phase;",
+    "  gl_Position = uViewProj * vec4(vWorld, 1.0);",
+    "}",
+  ].join("\n");
+
+  const INCOMING_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec2 aFieldUv;",
+    "layout(location = 1) in vec2 aGridUv;",
+    "uniform mat4 uViewProj;",
+    "uniform float uTurn;",
+    "uniform float uCenter;",
+    "uniform float uKWorld;",
+    "uniform float uBarrierX;",
+    "uniform float uIncomingStart;",
+    "uniform float uIncomingEnd;",
+    "uniform float uTransverseHalf;",
+    "uniform float uSigmaZ;",
+    "uniform float uHeight;",
+    "out vec3 vWorld;",
+    "out float vDensity;",
+    "out float vPhase;",
+    "const float TAU = 6.283185307179586;",
+    "void main() {",
+    "  float worldX = mix(uIncomingStart, uIncomingEnd, aGridUv.y);",
+    "  float worldZ = mix(-uTransverseHalf, uTransverseHalf, aGridUv.x);",
+    "  float along = (aGridUv.y - uCenter) / 0.105;",
+    "  float envelope = exp(-0.5 * along * along);",
+    "  envelope *= exp(-0.5 * (worldZ * worldZ) / (uSigmaZ * uSigmaZ));",
+    "  float phase = uKWorld * (worldX - uBarrierX) - TAU * uTurn;",
+    "  float carrier = 0.72 + 0.28 * cos(phase);",
+    "  float density = envelope * carrier;",
+    "  vWorld = vec3(worldX, density * uHeight, worldZ);",
+    "  vDensity = density;",
+    "  vPhase = phase;",
+    "  gl_Position = uViewProj * vec4(vWorld, 1.0);",
+    "}",
+  ].join("\n");
+
+  const SCREEN_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec2 aUv;",
+    "uniform mat4 uViewProj;",
+    "uniform float uScreenX;",
+    "uniform float uTransverseHalf;",
+    "uniform float uHalfHeight;",
+    "out vec2 vUv;",
+    "void main() {",
+    "  vUv = aUv;",
+    "  vec3 world = vec3(uScreenX, mix(-uHalfHeight, uHalfHeight, aUv.y), mix(-uTransverseHalf, uTransverseHalf, aUv.x));",
+    "  gl_Position = uViewProj * vec4(world, 1.0);",
+    "}",
+  ].join("\n");
+
+  const SCREEN_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "in vec2 vUv;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  vec3 base = mix(vec3(0.022, 0.032, 0.082), vec3(0.028, 0.055, 0.115), vUv.y);",
+    "  float gx = abs(fract(vUv.x * 8.0 + 0.5) - 0.5);",
+    "  float gy = abs(fract(vUv.y * 8.0 + 0.5) - 0.5);",
+    "  float grid = (1.0 - smoothstep(0.0, 0.035, gx)) + (1.0 - smoothstep(0.0, 0.035, gy));",
+    "  vec3 color = base + vec3(0.055, 0.22, 0.30) * grid * 0.48;",
+    "  float edgeX = min(vUv.x, 1.0 - vUv.x);",
+    "  float edgeY = min(vUv.y, 1.0 - vUv.y);",
+    "  float frame = 1.0 - smoothstep(0.004, 0.022, min(edgeX, edgeY));",
+    "  color += vec3(0.16, 0.47, 0.58) * frame * 0.82;",
+    "  outColor = vec4(color, 1.0);",
+    "}",
+  ].join("\n");
+
+  const POINT_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec3 aPosition;",
+    "uniform mat4 uViewProj;",
+    "uniform float uPointSize;",
+    "void main() {",
+    "  gl_Position = uViewProj * vec4(aPosition, 1.0);",
+    "  gl_PointSize = uPointSize;",
+    "}",
+  ].join("\n");
+
+  const POINT_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "uniform float uOpacity;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  vec2 p = gl_PointCoord * 2.0 - 1.0;",
+    "  float radius = length(p);",
+    "  if (radius > 1.0) discard;",
+    "  float glow = pow(max(0.0, 1.0 - radius), 1.8);",
+    "  outColor = vec4(vec3(1.0, 0.70, 0.34), glow * uOpacity);",
+    "}",
+  ].join("\n");
+
+  const FLASH_VERTEX = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location = 0) in vec3 aPosition;",
+    "layout(location = 1) in float aBirthMs;",
+    "uniform mat4 uViewProj;",
+    "uniform float uTimeMs;",
+    "uniform float uLifeMs;",
+    "uniform float uPointScale;",
+    "out float vLife;",
+    "void main() {",
+    "  float age = uTimeMs - aBirthMs;",
+    "  float normalizedAge = clamp(age / uLifeMs, 0.0, 1.0);",
+    "  vLife = 1.0 - normalizedAge;",
+    "  gl_Position = uViewProj * vec4(aPosition, 1.0);",
+    "  gl_PointSize = (2.5 + 14.5 * vLife * vLife) * uPointScale;",
+    "}",
+  ].join("\n");
+
+  const FLASH_FRAGMENT = [
+    "#version 300 es",
+    "precision highp float;",
+    "in float vLife;",
+    "out vec4 outColor;",
+    "void main() {",
+    "  vec2 p = gl_PointCoord * 2.0 - 1.0;",
+    "  float radius = length(p);",
+    "  if (radius > 1.0) discard;",
+    "  float halo = pow(max(0.0, 1.0 - radius), 2.1);",
+    "  float core = exp(-radius * radius * 7.0);",
+    "  vec3 color = mix(vec3(1.0, 0.53, 0.21), vec3(1.0, 0.96, 0.80), core);",
+    "  float amount = (halo * 0.58 + core * 0.74) * vLife;",
+    "  outColor = vec4(color * amount, amount);",
+    "}",
+  ].join("\n");
+
+  class ProbabilityScene3D {
+    constructor(canvas, maxDetections = 100000) {
+      this.canvas = canvas;
+      this.gl = K.createContext(canvas);
+      if (!this.gl) throw new Error("浏览器或显卡驱动不能创建 WebGL2 上下文");
+      const gl = this.gl;
+      this.floatLinear = Boolean(gl.getExtension("OES_texture_float_linear"));
+      this.camera = { yaw: 0.40, pitch: 0.39, distance: 19.3, target: [0.68, 0.0, 0] };
+      this.orbit = K.bindOrbit(canvas, this.camera);
+
+      this.fieldW = 0;
+      this.fieldH = 0;
+      this.wavelengthNm = 550;
+      this.uploadCount = 0;
+      this.frameCount = 0;
+      this.lastDrawMs = 0;
+      this.phase = "idle";
+      this.clockMs = 0;
+      this.flashClockMs = 0;
+      this.persistentDrawn = 0;
+      this.maxDetections = maxDetections;
+      this.persistentPositions = new Float32Array(maxDetections * 3);
+      this.maxFlashes = 6144;
+      this.flashes = [];
+      this.flashScratch = new Float32Array(this.maxFlashes * 4);
+      this.lastDetection = null;
+      this.lastTimeline = {
+        t: 0, incomingVisible: true, incomingCenter: 0.16,
+        afterVisible: false, pulseCenter: -0.07, waveTurn: 0,
+      };
+
+      this.surfaceProgram = K.createProgram(gl, SURFACE_VERTEX, PROB_FRAGMENT, "概率波前");
+      this.incomingProgram = K.createProgram(gl, INCOMING_VERTEX, PROB_FRAGMENT, "入射概率波包");
+      this.screenProgram = K.createProgram(gl, SCREEN_VERTEX, SCREEN_FRAGMENT, "概率探测屏");
+      this.pointProgram = K.createProgram(gl, POINT_VERTEX, POINT_FRAGMENT, "累计探测点");
+      this.flashProgram = K.createProgram(gl, FLASH_VERTEX, FLASH_FRAGMENT, "探测闪光");
+      this.solidProgram = K.createSolidProgram(gl);
+
+      this.surfaceUniforms = K.uniformLocations(gl, this.surfaceProgram, [
+        "uField", "uViewProj", "uTurn", "uPulseCenter", "uPulseWidth", "uHeight",
+        "uPropMin", "uPropMax", "uTransverseHalf",
+      ]);
+      this.incomingUniforms = K.uniformLocations(gl, this.incomingProgram, [
+        "uViewProj", "uTurn", "uCenter", "uKWorld", "uBarrierX", "uIncomingStart",
+        "uIncomingEnd", "uTransverseHalf", "uSigmaZ", "uHeight",
+      ]);
+      this.screenUniforms = K.uniformLocations(gl, this.screenProgram, [
+        "uViewProj", "uScreenX", "uTransverseHalf", "uHalfHeight",
+      ]);
+      this.pointUniforms = K.uniformLocations(gl, this.pointProgram, ["uViewProj", "uPointSize", "uOpacity"]);
+      this.flashUniforms = K.uniformLocations(gl, this.flashProgram, [
+        "uViewProj", "uTimeMs", "uLifeMs", "uPointScale",
+      ]);
+      this.solidUniforms = {
+        viewProjection: gl.getUniformLocation(this.solidProgram, "uViewProj"),
+        color: gl.getUniformLocation(this.solidProgram, "uColor"),
+        rimColor: gl.getUniformLocation(this.solidProgram, "uRimColor"),
+      };
+
+      this.surfaceMesh = K.createSurfaceMesh(gl, 420, 240);
+      this.incomingMesh = K.createSurfaceMesh(gl, 40, 88);
+      this.screenQuad = K.createUvQuad(gl);
+      this.solidGeometry = K.createSolidGeometry(gl, K.barrierBoxes());
+      this.texture = K.createFieldTexture(gl, this.floatLinear);
+      this.solidColor = new Float32Array([0.075, 0.085, 0.175]);
+      this.solidRim = new Float32Array([0.045, 0.045, 0.14]);
+
+      this.pointVao = gl.createVertexArray();
+      this.pointBuffer = gl.createBuffer();
+      gl.bindVertexArray(this.pointVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pointBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, this.persistentPositions.byteLength, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+      gl.bindVertexArray(null);
+
+      this.flashVao = gl.createVertexArray();
+      this.flashBuffer = gl.createBuffer();
+      gl.bindVertexArray(this.flashVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.flashBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, this.flashScratch.byteLength, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12);
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+
+    resetCamera() { this.orbit.reset(); }
+
+    setWavelength(wavelengthNm) {
+      if (Number.isFinite(wavelengthNm)) this.wavelengthNm = wavelengthNm;
+    }
+
+    setPhase(phase) {
+      if (phase === "idle" && this.phase !== "idle") {
+        this.clockMs = 0;
+        this.clearDetections();
+      }
+      this.phase = phase;
+    }
+
+    resetClock() {
+      this.clockMs = 0;
+      this.flashClockMs = 0;
+      this.clearDetections();
+      this.lastTimeline = {
+        t: 0, incomingVisible: true, incomingCenter: 0.16,
+        afterVisible: false, pulseCenter: -0.07, waveTurn: 0,
+      };
+    }
+
+    advance(deltaMs) {
+      const step = Math.max(0, Math.min(deltaMs, 80));
+      if (this.phase === "running") {
+        this.clockMs += step;
+        this.flashClockMs += step;
+      } else if (this.phase === "complete" && this.flashes.length) {
+        // After the final hit, keep only the short-lived flashes fading out.
+        // The representative wave packet stays frozen at the completion instant.
+        this.flashClockMs += step;
+      }
+    }
+
+    clearDetections() {
+      this.persistentDrawn = 0;
+      this.flashes.length = 0;
+      this.lastDetection = null;
+    }
+
+    uploadField(field, width, height) {
+      K.uploadFieldTexture(this.gl, this.texture, field, width, height);
+      this.fieldW = width;
+      this.fieldH = height;
+      this.uploadCount += 1;
+    }
+
+    pushDetections(pointsX, pointsY, start, end) {
+      const gl = this.gl;
+      const first = Math.max(0, Math.min(start, this.maxDetections));
+      const last = Math.max(first, Math.min(end, this.maxDetections));
+      if (last <= first) return;
+
+      for (let index = first; index < last; index += 1) {
+        const worldZ = (pointsX[index] / 0.03) * K.STAGE.transverseHalf;
+        const worldY = (pointsY[index] - 0.5) * 2 * K.STAGE.detectorHalfHeight;
+        const offset = index * 3;
+        this.persistentPositions[offset] = K.STAGE.detectionPointX;
+        this.persistentPositions[offset + 1] = worldY;
+        this.persistentPositions[offset + 2] = worldZ;
+        this.flashes.push({
+          x: K.STAGE.detectionPointX,
+          y: worldY,
+          z: worldZ,
+          birth: this.flashClockMs,
+        });
+      }
+      if (this.flashes.length > this.maxFlashes) {
+        this.flashes.splice(0, this.flashes.length - this.maxFlashes);
+      }
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pointBuffer);
+      gl.bufferSubData(
+        gl.ARRAY_BUFFER,
+        first * 3 * 4,
+        this.persistentPositions.subarray(first * 3, last * 3),
+      );
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      this.persistentDrawn = Math.max(this.persistentDrawn, last);
+      this.lastDetection = {
+        index: last - 1,
+        xM: pointsX[last - 1],
+        y: pointsY[last - 1],
+        worldZ: this.persistentPositions[(last - 1) * 3 + 2],
+        worldY: this.persistentPositions[(last - 1) * 3 + 1],
+      };
+    }
+
+    computeTimeline() {
+      const clock = Math.max(0, this.clockMs);
+      const t = clock % TIMELINE.totalMs;
+      const incomingProgress = Math.min(1, t / TIMELINE.incomingMs);
+      const incomingCenter = 0.16 + 0.88 * incomingProgress;
+      const progress = Math.max(0, Math.min(1, (t - TIMELINE.afterStartMs) / TIMELINE.afterDurationMs));
+      const afterVisible = t >= TIMELINE.afterStartMs && t <= TIMELINE.afterEndMs;
+      const pulseCenter = -0.07 + 1.34 * progress;
+      return {
+        t,
+        incomingVisible: t < TIMELINE.incomingMs,
+        incomingCenter,
+        afterVisible,
+        pulseCenter,
+        pulseWidth: TIMELINE.pulseWidth,
+        waveTurn: (clock / 2600) % 1,
+      };
+    }
+
+    resize() {
+      const gl = this.gl;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
+      const height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+      if (this.canvas.width !== width || this.canvas.height !== height) {
+        this.canvas.width = width;
+        this.canvas.height = height;
+      }
+      gl.viewport(0, 0, width, height);
+      return width > 2 && height > 2;
+    }
+
+    draw() {
+      if (!this.resize()) return;
+      const gl = this.gl;
+      const start = performance.now();
+      const timeline = this.computeTimeline();
+      this.lastTimeline = timeline;
+      const viewProjection = K.cameraViewProjection(this.camera, this.canvas.width / this.canvas.height);
+      const visualWavelength = K.BENCH.visualWavelengthAt550Nm * this.wavelengthNm / K.BENCH.referenceWavelengthNm;
+
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.clearColor(0.022, 0.026, 0.065, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+
+      if (timeline.incomingVisible) this.drawIncoming(viewProjection, timeline, visualWavelength);
+      if (this.fieldW && timeline.afterVisible) this.drawSurface(viewProjection, timeline);
+      K.drawSolids(gl, this.solidProgram, this.solidUniforms, this.solidGeometry, viewProjection, this.solidColor, this.solidRim);
+      this.drawScreen(viewProjection);
+      this.drawDetectedPoints(viewProjection);
+
+      this.frameCount += 1;
+      this.lastDrawMs = performance.now() - start;
+    }
+
+    drawIncoming(viewProjection, timeline, visualWavelength) {
+      const gl = this.gl;
+      gl.useProgram(this.incomingProgram);
+      gl.uniformMatrix4fv(this.incomingUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.incomingUniforms.uTurn, timeline.waveTurn);
+      gl.uniform1f(this.incomingUniforms.uCenter, timeline.incomingCenter);
+      gl.uniform1f(this.incomingUniforms.uKWorld, K.TAU / (visualWavelength * 0.7));
+      gl.uniform1f(this.incomingUniforms.uBarrierX, K.STAGE.barrierX);
+      gl.uniform1f(this.incomingUniforms.uIncomingStart, K.STAGE.incomingStart);
+      gl.uniform1f(this.incomingUniforms.uIncomingEnd, K.STAGE.incomingEnd);
+      gl.uniform1f(this.incomingUniforms.uTransverseHalf, K.STAGE.transverseHalf);
+      gl.uniform1f(this.incomingUniforms.uSigmaZ, 1.14);
+      gl.uniform1f(this.incomingUniforms.uHeight, 1.42);
+      gl.bindVertexArray(this.incomingMesh.vao);
+      gl.drawElements(gl.TRIANGLES, this.incomingMesh.indexCount, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+    }
+
+    drawSurface(viewProjection, timeline) {
+      const gl = this.gl;
+      gl.useProgram(this.surfaceProgram);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.texture);
+      gl.uniform1i(this.surfaceUniforms.uField, 0);
+      gl.uniformMatrix4fv(this.surfaceUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.surfaceUniforms.uTurn, timeline.waveTurn);
+      gl.uniform1f(this.surfaceUniforms.uPulseCenter, timeline.pulseCenter);
+      gl.uniform1f(this.surfaceUniforms.uPulseWidth, timeline.pulseWidth);
+      gl.uniform1f(this.surfaceUniforms.uHeight, K.STAGE.probabilityHeight);
+      gl.uniform1f(this.surfaceUniforms.uPropMin, K.STAGE.propagationMin);
+      gl.uniform1f(this.surfaceUniforms.uPropMax, K.STAGE.propagationMax);
+      gl.uniform1f(this.surfaceUniforms.uTransverseHalf, K.STAGE.transverseHalf);
+      gl.bindVertexArray(this.surfaceMesh.vao);
+      gl.drawElements(gl.TRIANGLES, this.surfaceMesh.indexCount, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+    }
+
+    drawScreen(viewProjection) {
+      const gl = this.gl;
+      gl.useProgram(this.screenProgram);
+      gl.uniformMatrix4fv(this.screenUniforms.uViewProj, false, viewProjection);
+      gl.uniform1f(this.screenUniforms.uScreenX, K.STAGE.screenSurfaceX);
+      gl.uniform1f(this.screenUniforms.uTransverseHalf, K.STAGE.transverseHalf);
+      gl.uniform1f(this.screenUniforms.uHalfHeight, K.STAGE.screenHalfHeight);
+      gl.bindVertexArray(this.screenQuad.vao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindVertexArray(null);
+    }
+
+    drawDetectedPoints(viewProjection) {
+      const gl = this.gl;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const count = this.persistentDrawn;
+      const active = [];
+      const life = TIMELINE.flashLifeMs;
+      for (const flash of this.flashes) {
+        const age = this.flashClockMs - flash.birth;
+        if (age >= 0 && age <= life) active.push(flash);
+      }
+      this.flashes = active;
+      if (!count && !active.length) return;
+
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+
+      if (count > 0) {
+        // Ordinary alpha blending lets dense cumulative dots saturate at the
+        // same warm gold as the original detector instead of clipping to white.
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        let size = 4.6;
+        let opacity = 0.94;
+        if (count >= 10000) { size = 1.9; opacity = 0.60; }
+        else if (count >= 1000) { size = 2.9; opacity = 0.78; }
+        gl.useProgram(this.pointProgram);
+        gl.uniformMatrix4fv(this.pointUniforms.uViewProj, false, viewProjection);
+        gl.uniform1f(this.pointUniforms.uPointSize, size * dpr);
+        gl.uniform1f(this.pointUniforms.uOpacity, opacity);
+        gl.bindVertexArray(this.pointVao);
+        gl.drawArrays(gl.POINTS, 0, count);
+        gl.bindVertexArray(null);
+      }
+
+      if (active.length) {
+        // Short-lived flashes are additive sparks on top of the accumulated dots.
+        gl.blendFunc(gl.ONE, gl.ONE);
+        let cursor = 0;
+        for (const flash of active) {
+          const offset = cursor * 4;
+          this.flashScratch[offset] = flash.x;
+          this.flashScratch[offset + 1] = flash.y;
+          this.flashScratch[offset + 2] = flash.z;
+          this.flashScratch[offset + 3] = flash.birth;
+          cursor += 1;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.flashBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.flashScratch.subarray(0, cursor * 4));
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        gl.useProgram(this.flashProgram);
+        gl.uniformMatrix4fv(this.flashUniforms.uViewProj, false, viewProjection);
+        gl.uniform1f(this.flashUniforms.uTimeMs, this.flashClockMs);
+        gl.uniform1f(this.flashUniforms.uLifeMs, life);
+        gl.uniform1f(this.flashUniforms.uPointScale, dpr);
+        gl.bindVertexArray(this.flashVao);
+        gl.drawArrays(gl.POINTS, 0, active.length);
+        gl.bindVertexArray(null);
+      }
+
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    diagnostics() {
+      return {
+        available: true,
+        wavelengthNm: this.wavelengthNm,
+        fieldW: this.fieldW,
+        fieldH: this.fieldH,
+        uploadCount: this.uploadCount,
+        frameCount: this.frameCount,
+        lastDrawMs: this.lastDrawMs,
+        resolution: [this.canvas.width, this.canvas.height],
+        phase: this.phase,
+        clockMs: this.clockMs,
+        flashClockMs: this.flashClockMs,
+        timeline: this.lastTimeline,
+        persistentCount: this.persistentDrawn,
+        activeFlashes: this.flashes.length,
+        lastDetection: this.lastDetection,
+      };
+    }
+  }
+
+  ProbabilityScene3D.TIMELINE = TIMELINE;
+  global.ProbabilityScene3D = ProbabilityScene3D;
+})(window);
+  </script>
+
+  <script>
+"use strict";
+
+// Animates display cards and moves the existing controls into the expanded card.
+const bindDisplayExpansion = function () {
+  const expandButtons = Array.from(document.querySelectorAll(".depth-expand-button"));
+  const expandBackdrop = document.querySelector(".depth-expand-backdrop");
+  const reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  let expandedCard = null;
+  let expandedButton = null;
+  let closingCard = null;
+  let closingButton = null;
+  let expandAnimation = null;
+  const controlDeck = document.querySelector(".control-deck");
+  const controlHome = controlDeck ? { parent: controlDeck.parentNode, nextSibling: controlDeck.nextSibling } : null;
+  let embeddedControlSlot = null;
+
+  function embedControlDeck(card) {
+    if (!controlDeck || !controlDeck.parentNode || embeddedControlSlot) return;
+    const stage = card.querySelector(".depth-stage");
+    if (!stage) return;
+    const slot = document.createElement("div");
+    slot.className = "expanded-control-slot";
+    card.insertBefore(slot, stage);
+    slot.appendChild(controlDeck);
+    controlDeck.classList.add("expanded-embedded");
+    embeddedControlSlot = slot;
+  }
+
+  function restoreControlDeck() {
+    if (!controlDeck || !embeddedControlSlot) return;
+    controlDeck.classList.remove("expanded-embedded");
+    if (controlHome && controlHome.parent && controlHome.parent.isConnected) {
+      controlHome.parent.insertBefore(controlDeck, controlHome.nextSibling);
+    } else {
+      const dashboard = document.querySelector(".dashboard");
+      if (dashboard) dashboard.insertBefore(controlDeck, dashboard.firstChild);
+    }
+    embeddedControlSlot.remove();
+    embeddedControlSlot = null;
+  }
+
+  function updateExpandButton(button, expanded) {
+    if (!button) return;
+    if (!button.dataset.openLabel) {
+      button.dataset.openLabel = button.getAttribute("aria-label") || "放大视图";
+      button.dataset.openTitle = button.getAttribute("title") || "放大视图";
+    }
+    button.setAttribute("aria-expanded", String(expanded));
+    button.setAttribute("aria-label", expanded ? "还原三维视图" : button.dataset.openLabel);
+    button.title = expanded ? "还原三维视图" : button.dataset.openTitle;
+  }
+
+  function finishCollapse(card, button, restoreFocus) {
+    if (expandAnimation) {
+      try { expandAnimation.cancel(); } catch (error) { /* already finished */ }
+      expandAnimation = null;
+    }
+    restoreControlDeck();
+    card.classList.remove("is-expanded", "is-closing");
+    updateExpandButton(button, false);
+    if (expandedCard === card) expandedCard = null;
+    if (expandedButton === button) expandedButton = null;
+    if (closingCard === card) closingCard = null;
+    if (closingButton === button) closingButton = null;
+    document.body.classList.remove("has-expanded-3d");
+    if (restoreFocus && button && button.isConnected) button.focus({ preventScroll: true });
+  }
+
+  function openExpanded(card, button) {
+    if (closingCard) finishCollapse(closingCard, closingButton, false);
+    if (expandedCard) finishCollapse(expandedCard, expandedButton, false);
+    const first = card.getBoundingClientRect();
+    embedControlDeck(card);
+    expandedCard = card;
+    expandedButton = button;
+    document.body.classList.add("has-expanded-3d");
+    card.classList.add("is-expanded");
+    updateExpandButton(button, true);
+    const last = card.getBoundingClientRect();
+
+    if (!reducedMotion.matches && typeof card.animate === "function") {
+      const dx = (first.left + first.width / 2) - (last.left + last.width / 2);
+      const dy = (first.top + first.height / 2) - (last.top + last.height / 2);
+      const scaleX = first.width / last.width;
+      const scaleY = first.height / last.height;
+      expandAnimation = card.animate([
+        { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`, opacity: 0.62, filter: "brightness(0.74)" },
+        { transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)", opacity: 1, filter: "brightness(1)" },
+      ], { duration: 300, easing: "cubic-bezier(0.2, 0.86, 0.22, 1)" });
+      const current = expandAnimation;
+      Promise.resolve(current.finished).catch(() => {}).finally(() => {
+        if (expandAnimation === current) expandAnimation = null;
+      });
+    }
+  }
+
+  function collapseExpanded(immediate = false) {
+    if (!expandedCard) return;
+    const card = expandedCard;
+    const button = expandedButton;
+    if (immediate || reducedMotion.matches || typeof card.animate !== "function") {
+      finishCollapse(card, button, true);
+      return;
+    }
+    const first = card.getBoundingClientRect();
+    if (expandAnimation) {
+      try { expandAnimation.cancel(); } catch (error) { /* already finished */ }
+      expandAnimation = null;
+    }
+    restoreControlDeck();
+    card.classList.remove("is-expanded");
+    card.classList.add("is-closing");
+    updateExpandButton(button, false);
+    expandedCard = null;
+    expandedButton = null;
+    closingCard = card;
+    closingButton = button;
+
+    const last = card.getBoundingClientRect();
+    const dx = (first.left + first.width / 2) - (last.left + last.width / 2);
+    const dy = (first.top + first.height / 2) - (last.top + last.height / 2);
+    const scaleX = first.width / last.width;
+    const scaleY = first.height / last.height;
+    expandAnimation = card.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`, opacity: 1, filter: "brightness(1)" },
+      { transform: "translate(0px, 0px) scale(1)", opacity: 0.5, filter: "brightness(0.82)" },
+    ], { duration: 230, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+    const current = expandAnimation;
+    Promise.resolve(current.finished).catch(() => {}).finally(() => {
+      if (closingCard === card) finishCollapse(card, button, true);
+    });
+  }
+
+  expandButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const card = button.closest(".depth-card");
+      if (!card) return;
+      if (card === expandedCard) collapseExpanded();
+      else openExpanded(card, button);
+    });
+  });
+  expandBackdrop?.addEventListener("click", () => collapseExpanded());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && expandedCard) {
+      event.preventDefault();
+      collapseExpanded();
+    }
+  });
+
+  return () => expandedCard ? expandedCard.dataset.expandScene || expandedCard.dataset.depthScene || null : null;
+};
+  </script>
+
+  <script>
+"use strict";
+
+// Synchronizes the 3D scenes with experiment state and schedules wave-field updates.
+(function () {
+  const K = window.Depth3DKit;
+  if (!K) {
+    console.error("三维演示初始化失败：缺少 Depth3DKit。");
+    return;
+  }
+
+  const numberFormat = new Intl.NumberFormat("zh-CN");
+  const opticalCanvas = document.querySelector("#optical-3d-canvas");
+  const probabilityCanvas = document.querySelector("#probability-3d-canvas");
+  const opticalStatus = document.querySelector("#optical-3d-status");
+  const probabilityStatus = document.querySelector("#probability-3d-status");
+  const detectedCountLabel = document.querySelector("#depth-detected-count");
+  const targetCountLabel = document.querySelector("#depth-target-count");
+  const depthProgress = document.querySelector("#depth-progress");
+  const errors = [];
+
+  let optical = null;
+  let probability = null;
+  let opticalDrawEnabled = false;
+  let probabilityDrawEnabled = false;
+  let opticalVisible = true;
+  let probabilityVisible = true;
+  let disposed = false;
+  let tickHandle = 0;
+  let previousTickTime = null;
+
+  let currentWavelengthNm = null;
+  let experimentPhase = "idle";
+  let wavePlaying = false;
+  let waveCycle = 0;
+  let probePositionMm = 0;
+  let targetCount = 10000;
+
+  const maxDetections = Math.max(
+    100000,
+    ...Array.from(document.querySelectorAll("#target-count option"), (option) => Number(option.value) || 0),
+  );
+
+  if (opticalCanvas && window.OpticalScene3D) {
+    try {
+      optical = new window.OpticalScene3D(opticalCanvas);
+      opticalDrawEnabled = true;
+    } catch (error) {
+      errors.push(String(error && error.message || error));
+      disableScene("optical", error);
+    }
+  }
+  if (probabilityCanvas && window.ProbabilityScene3D) {
+    try {
+      probability = new window.ProbabilityScene3D(probabilityCanvas, maxDetections);
+      probabilityDrawEnabled = true;
+    } catch (error) {
+      errors.push(String(error && error.message || error));
+      disableScene("probability", error);
+    }
+  }
+
+  document.querySelectorAll(".depth-reset-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const scene = button.dataset.depthScene;
+      if (scene === "optical" && optical) optical.resetCamera();
+      if (scene === "probability" && probability) probability.resetCamera();
+    });
+  });
+
+  const getExpandedScene = bindDisplayExpansion();
+
+  if (typeof IntersectionObserver === "function") {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === opticalCanvas) opticalVisible = entry.isIntersecting;
+        if (entry.target === probabilityCanvas) probabilityVisible = entry.isIntersecting;
+      }
+    }, { rootMargin: "80px" });
+    if (opticalCanvas) observer.observe(opticalCanvas);
+    if (probabilityCanvas) observer.observe(probabilityCanvas);
+  }
+
+  /* -------------------------- off-main-thread field -------------------------- */
+
+  const hardwareThreads = navigator.hardwareConcurrency || 4;
+  const workerCount = Math.min(16, Math.max(1, hardwareThreads - 1));
+  let workerPool = null;
+  let fieldDisplayedWavelength = null;
+  let fieldDisplayedQuality = null;
+  let fieldLastStats = null;
+  let opticalDesired = null;
+  let opticalBusy = false;
+  let opticalRefineTimer = 0;
+  let probabilityPhase = "idle";
+
+  function setOpticalStatus(text, stateName) {
+    if (!opticalStatus) return;
+    opticalStatus.textContent = text;
+    opticalStatus.dataset.state = stateName || "";
+  }
+
+  function setProbabilityStatus(text, stateName) {
+    if (!probabilityStatus) return;
+    probabilityStatus.textContent = text;
+    probabilityStatus.dataset.state = stateName || "";
+  }
+
+  function updateProbabilityStatus() {
+    const labels = {
+      idle: ["待开始 · 代表性电子波包", "idle"],
+      running: ["电子物质波演化中", "running"],
+      paused: ["已暂停", "paused"],
+      complete: ["已完成 · 落点保持同步", "complete"],
+    };
+    const [text, stateName] = labels[experimentPhase] || labels.idle;
+    setProbabilityStatus(text, stateName);
+  }
+
+  function setWavelength(wavelengthNm, opticalPattern) {
+    if (!Number.isFinite(wavelengthNm)) return;
+    if (optical && opticalPattern) {
+      try {
+        optical.setPattern(opticalPattern);
+      } catch (error) {
+        errors.push(String(error && error.message || error));
+      }
+    }
+    if (wavelengthNm === currentWavelengthNm) {
+      if (optical) optical.setWavelength(wavelengthNm);
+      if (probability) probability.setWavelength(wavelengthNm);
+      return;
+    }
+    currentWavelengthNm = wavelengthNm;
+    if (optical) optical.setWavelength(wavelengthNm);
+    if (probability) probability.setWavelength(wavelengthNm);
+    if (!optical && !probability) return;
+
+    clearTimeout(opticalRefineTimer);
+    const firstField = fieldDisplayedWavelength === null;
+    opticalDesired = {
+      wavelengthNm,
+      quality: firstField ? "final" : "preview",
+    };
+    pumpOpticalField();
+    if (!firstField) {
+      opticalRefineTimer = window.setTimeout(() => {
+        opticalDesired = { wavelengthNm: currentWavelengthNm, quality: "final" };
+        pumpOpticalField();
+      }, 180);
+    }
+  }
+
+  async function pumpOpticalField() {
+    if (opticalBusy || disposed || !opticalDesired || (!optical && !probability)) return;
+    const target = opticalDesired;
+    if (fieldDisplayedWavelength === target.wavelengthNm) {
+      if (fieldDisplayedQuality === "final" || target.quality === "preview") return;
+    }
+
+    opticalBusy = true;
+    const job = { ...target };
+    const profile = K.QUALITY[job.quality];
+    setOpticalStatus(`计算中 · ${profile.label} ${job.wavelengthNm} nm`, "loading");
+
+    try {
+      if (!workerPool) workerPool = createWaveFieldWorkerPool(workerCount, K.BENCH.sourceCount);
+      const result = await workerPool.computeField(profile, job.wavelengthNm);
+      if (disposed) return;
+      if (job.wavelengthNm === currentWavelengthNm) {
+        const uploadStart = performance.now();
+        if (optical) {
+          optical.uploadField(result.field, result.fieldW, result.fieldH);
+          optical.setWavelength(job.wavelengthNm);
+        }
+        if (probability) {
+          probability.uploadField(result.field, result.fieldW, result.fieldH);
+          probability.setWavelength(job.wavelengthNm);
+        }
+        const uploadMs = performance.now() - uploadStart;
+        fieldDisplayedWavelength = job.wavelengthNm;
+        fieldDisplayedQuality = job.quality;
+        fieldLastStats = {
+          wavelengthNm: job.wavelengthNm,
+          quality: job.quality,
+          fieldW: result.fieldW,
+          fieldH: result.fieldH,
+          workerCount: result.workerCount,
+          wallMs: result.wallMs,
+          maxWorkerMs: result.maxWorkerMs,
+          sumWorkerMs: result.sumWorkerMs,
+          uploadMs,
+          sourceComputations: result.sourceComputations,
+          completedAt: performance.now(),
+        };
+        setOpticalStatus(`${profile.label} · ${job.wavelengthNm} nm`, "ready");
+      }
+    } catch (error) {
+      errors.push(String(error && error.stack || error));
+      console.error("三维波场更新失败：", error);
+      setOpticalStatus("三维波场更新失败，原有实验仍可使用", "error");
+    } finally {
+      opticalBusy = false;
+    }
+
+    if (!disposed && opticalDesired) {
+      const desired = opticalDesired;
+      const alreadyDone = desired.wavelengthNm === fieldDisplayedWavelength &&
+        (fieldDisplayedQuality === "final" || desired.quality === "preview");
+      if (!alreadyDone) pumpOpticalField();
+    }
+  }
+
+  /* --------------------------------- state API -------------------------------- */
+
+  function setPhase(phase) {
+    if (!["idle", "running", "paused", "complete"].includes(phase)) return;
+    const previous = experimentPhase;
+    experimentPhase = phase;
+    if (probability) {
+      probability.setPhase(phase);
+      if (phase === "idle" && previous !== "idle") probability.resetClock();
+    }
+    probabilityPhase = phase;
+    updateProbabilityStatus();
+  }
+
+  function clearProbability() {
+    if (probability) probability.resetClock();
+    if (probabilityPhase === "idle") updateProbabilityStatus();
+  }
+
+  function setProgress(count, target) {
+    const safeCount = Math.max(0, Number(count) || 0);
+    if (Number.isFinite(Number(target)) && Number(target) > 0) targetCount = Number(target);
+    if (probability && safeCount < probability.persistentDrawn) probability.clearDetections();
+    if (detectedCountLabel) detectedCountLabel.textContent = numberFormat.format(safeCount);
+    if (targetCountLabel) targetCountLabel.textContent = numberFormat.format(targetCount);
+    if (depthProgress) {
+      depthProgress.max = targetCount;
+      depthProgress.value = Math.min(safeCount, targetCount);
+    }
+  }
+
+  function pushDetections(pointsX, pointsY, start, end) {
+    if (!probability || !probabilityDrawEnabled || end <= start) return;
+    try {
+      probability.pushDetections(pointsX, pointsY, start, end);
+    } catch (error) {
+      errors.push(String(error && error.message || error));
+      probabilityDrawEnabled = false;
+      disableScene("probability", error);
+    }
+  }
+
+  function setWavePlaying(playing) {
+    wavePlaying = Boolean(playing);
+  }
+
+  function setWaveCycle(cycle) {
+    if (!Number.isFinite(cycle)) return;
+    waveCycle = ((cycle % 1) + 1) % 1;
+    if (optical) optical.setTurn(waveCycle);
+  }
+
+  function setProbe(positionMm) {
+    if (!Number.isFinite(positionMm)) return;
+    probePositionMm = positionMm;
+    if (optical) optical.setProbe(positionMm);
+  }
+
+  function disableScene(scene, error) {
+    if (scene === "optical") opticalDrawEnabled = false;
+    if (scene === "probability") probabilityDrawEnabled = false;
+    if (error) {
+      errors.push(String(error && error.message || error));
+      console.error(`三维${scene === "optical" ? "光学" : "概率"}场景不可用：`, error);
+    }
+    const fallback = document.querySelector(`.depth-fallback[data-depth-scene="${scene}"]`);
+    if (fallback) {
+      fallback.hidden = false;
+      const detail = fallback.querySelector(".depth-fallback-detail");
+      if (detail && error) detail.textContent = String(error.message || error);
+    }
+    const canvas = scene === "optical" ? opticalCanvas : probabilityCanvas;
+    if (canvas) canvas.classList.add("is-unavailable");
+    const button = document.querySelector(`.depth-reset-button[data-depth-scene="${scene}"]`);
+    if (button) button.disabled = true;
+    const expandButton = document.querySelector(`.depth-expand-button[data-expand-scene="${scene}"]`);
+    if (expandButton) expandButton.disabled = true;
+    if (scene === "optical") setOpticalStatus("三维视图不可用", "error");
+    if (scene === "probability") setProbabilityStatus("三维视图不可用", "error");
+  }
+
+  function tick(now) {
+    if (disposed) return;
+    tickHandle = requestAnimationFrame(tick);
+    const delta = previousTickTime === null ? 0 : Math.min(80, now - previousTickTime);
+    previousTickTime = now;
+
+    if (probability && probabilityDrawEnabled) probability.advance(delta);
+
+    if (optical && opticalDrawEnabled && opticalVisible) {
+      try {
+        optical.draw(now);
+      } catch (error) {
+        disableScene("optical", error);
+      }
+    }
+    if (probability && probabilityDrawEnabled && probabilityVisible) {
+      try {
+        probability.draw(now);
+      } catch (error) {
+        disableScene("probability", error);
+      }
+    }
+  }
+
+  function getDiagnostics() {
+    return {
+      available: true,
+      wavelengthNm: currentWavelengthNm,
+      phase: experimentPhase,
+      probabilityPhase,
+      wavePlaying,
+      waveCycle,
+      probePositionMm,
+      targetCount,
+      workerCount,
+      hardwareThreads,
+      field: {
+        displayedWavelength: fieldDisplayedWavelength,
+        displayedQuality: fieldDisplayedQuality,
+        targetWavelength: opticalDesired ? opticalDesired.wavelengthNm : null,
+        targetQuality: opticalDesired ? opticalDesired.quality : null,
+        busy: opticalBusy,
+        last: fieldLastStats,
+      },
+      optical: optical ? optical.diagnostics() : { available: false },
+      probability: probability ? probability.diagnostics() : { available: false },
+      errors: errors.slice(),
+      expandedScene: getExpandedScene(),
+    };
+  }
+
+  window.DoubleSlitDepth3D = Object.freeze({
+    setWavelength,
+    setPhase,
+    setProgress,
+    clearProbability,
+    pushDetections,
+    setWavePlaying,
+    setWaveCycle,
+    setProbe,
+    getDiagnostics,
+  });
+
+  updateProbabilityStatus();
+  setOpticalStatus("准备三维波场", "loading");
+  window.addEventListener("pagehide", () => {
+    disposed = true;
+    cancelAnimationFrame(tickHandle);
+    clearTimeout(opticalRefineTimer);
+    if (workerPool) workerPool.dispose();
+  }, { once: true });
+
+  tickHandle = requestAnimationFrame(tick);
+})();
+  </script>
+
+  <script>
+"use strict";
+
+// Draws the two front-facing detector canvases from the current pattern and sampled points.
+const createDetectorScreens = function (opticsCanvas, electronCanvas, { screenMinM, screenMaxM }) {
+  const opticsSurface = createSurface(opticsCanvas);
+  const electronSurface = createSurface(electronCanvas);
+  const stripeCanvas = document.createElement("canvas");
+  let renderedIntensities = null;
+
+  function updateStripe(intensities) {
+    if (renderedIntensities === intensities) return;
+    stripeCanvas.width = intensities.length;
+    stripeCanvas.height = 1;
+    const stripeContext = stripeCanvas.getContext("2d");
+    const pixels = stripeContext.createImageData(intensities.length, 1);
+    for (let bin = 0; bin < intensities.length; bin += 1) {
+      const t = Math.pow(Math.max(0, Math.min(1, intensities[bin])), 0.86);
+      const offset = bin * 4;
+      pixels.data[offset] = Math.round(5 + 250 * t);
+      pixels.data[offset + 1] = Math.round(13 + 166 * t);
+      pixels.data[offset + 2] = Math.round(24 + 75 * t);
+      pixels.data[offset + 3] = 255;
+    }
+    stripeContext.putImageData(pixels, 0, 0);
+    renderedIntensities = intensities;
+  }
+
+  function screenBounds(width, height) {
+    const compact = width < 500;
+    const side = compact ? Math.max(18, width * 0.065) : Math.max(32, width * 0.052);
+    const top = Math.max(14, height * 0.075);
+    const bottom = height - Math.max(30, height * 0.12);
+    return { left: side, right: width - side, top, bottom };
+  }
+
+  function roundedRectPath(context, x, y, width, height, radius) {
+    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+    context.beginPath();
+    context.moveTo(x + r, y);
+    context.lineTo(x + width - r, y);
+    context.quadraticCurveTo(x + width, y, x + width, y + r);
+    context.lineTo(x + width, y + height - r);
+    context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    context.lineTo(x + r, y + height);
+    context.quadraticCurveTo(x, y + height, x, y + height - r);
+    context.lineTo(x, y + r);
+    context.quadraticCurveTo(x, y, x + r, y);
+    context.closePath();
+  }
+
+  function drawOpticalScreen(intensities) {
+    resizeSurface(opticsSurface);
+    const { context, width, height } = opticsSurface;
+    if (width < 2 || height < 2) return;
+
+    const background = context.createLinearGradient(0, 0, 0, height);
+    background.addColorStop(0, "#081525");
+    background.addColorStop(0.55, "#071321");
+    background.addColorStop(1, "#040a14");
+    context.fillStyle = background;
+    context.fillRect(0, 0, width, height);
+
+    const ambient = context.createRadialGradient(
+      width / 2, height * 0.48, 0, width / 2, height * 0.48, Math.max(width * 0.55, height),
+    );
+    ambient.addColorStop(0, "rgba(255, 177, 86, 0.075)");
+    ambient.addColorStop(0.55, "rgba(36, 101, 135, 0.035)");
+    ambient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = ambient;
+    context.fillRect(0, 0, width, height);
+
+    const bounds = screenBounds(width, height);
+    const plotWidth = bounds.right - bounds.left;
+    const plotHeight = bounds.bottom - bounds.top;
+    if (plotWidth <= 2 || plotHeight <= 2) return;
+
+    updateStripe(intensities);
+    roundedRectPath(context, bounds.left, bounds.top, plotWidth, plotHeight, 12);
+    context.save();
+    context.clip();
+    context.fillStyle = "#040b16";
+    context.fillRect(bounds.left, bounds.top, plotWidth, plotHeight);
+
+    // A soft halo behind the crisp stripes echoes the glowing 3D wave crests.
+    context.save();
+    context.globalAlpha = 0.36;
+    context.filter = "blur(10px)";
+    context.drawImage(stripeCanvas, bounds.left, bounds.top, plotWidth, plotHeight);
+    context.restore();
+
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(stripeCanvas, bounds.left, bounds.top, plotWidth, plotHeight);
+
+    context.strokeStyle = "rgba(112, 173, 204, 0.10)";
+    context.lineWidth = 1;
+    context.beginPath();
+    for (let division = 1; division < 12; division += 1) {
+      const x = bounds.left + (division / 12) * plotWidth;
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+    }
+    for (let row = 1; row < 4; row += 1) {
+      const y = bounds.top + (row / 4) * plotHeight;
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+    }
+    context.stroke();
+
+    const sheen = context.createLinearGradient(0, bounds.top, 0, bounds.bottom);
+    sheen.addColorStop(0, "rgba(255, 255, 255, 0.055)");
+    sheen.addColorStop(0.2, "rgba(255, 255, 255, 0)");
+    sheen.addColorStop(0.82, "rgba(0, 0, 0, 0)");
+    sheen.addColorStop(1, "rgba(0, 0, 0, 0.24)");
+    context.fillStyle = sheen;
+    context.fillRect(bounds.left, bounds.top, plotWidth, plotHeight);
+    context.restore();
+
+    roundedRectPath(context, bounds.left + 0.5, bounds.top + 0.5, plotWidth - 1, plotHeight - 1, 12);
+    context.strokeStyle = "rgba(107, 193, 213, 0.30)";
+    context.lineWidth = 1;
+    context.stroke();
+  }
+
+  // Single-electron detector
+
+  function drawElectronBackground() {
+    resizeSurface(electronSurface);
+    const { context, width, height } = electronSurface;
+    if (width < 2 || height < 2) return;
+
+    const background = context.createLinearGradient(0, 0, 0, height);
+    background.addColorStop(0, "#07172a");
+    background.addColorStop(0.5, "#061222");
+    background.addColorStop(1, "#030812");
+    context.fillStyle = background;
+    context.fillRect(0, 0, width, height);
+
+    const ambient = context.createRadialGradient(
+      width / 2, height * 0.48, 0, width / 2, height * 0.48, Math.max(width * 0.55, height),
+    );
+    ambient.addColorStop(0, "rgba(91, 100, 255, 0.07)");
+    ambient.addColorStop(0.6, "rgba(63, 136, 210, 0.035)");
+    ambient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = ambient;
+    context.fillRect(0, 0, width, height);
+
+    const bounds = screenBounds(width, height);
+    const plotWidth = bounds.right - bounds.left;
+    const plotHeight = bounds.bottom - bounds.top;
+    if (plotWidth <= 2 || plotHeight <= 2) return;
+
+    const divisions = width < 500 ? 4 : 6;
+    context.lineWidth = 1;
+    context.strokeStyle = "rgba(96, 151, 190, 0.14)";
+    context.beginPath();
+    for (let index = 0; index <= divisions; index += 1) {
+      const x = bounds.left + (index / divisions) * plotWidth;
+      context.moveTo(x, bounds.top);
+      context.lineTo(x, bounds.bottom);
+    }
+    for (let row = 0; row <= 4; row += 1) {
+      const y = bounds.top + (row / 4) * plotHeight;
+      context.moveTo(bounds.left, y);
+      context.lineTo(bounds.right, y);
+    }
+    context.stroke();
+
+    context.strokeStyle = "rgba(111, 211, 229, 0.24)";
+    context.beginPath();
+    const centerX = bounds.left + plotWidth / 2;
+    context.moveTo(centerX, bounds.top);
+    context.lineTo(centerX, bounds.bottom);
+    context.stroke();
+
+    roundedRectPath(context, bounds.left + 0.5, bounds.top + 0.5, plotWidth - 1, plotHeight - 1, 12);
+    context.strokeStyle = "rgba(115, 135, 228, 0.32)";
+    context.stroke();
+  }
+
+  function drawElectronHits(pointsX, pointsY, start, end) {
+    const { context, width, height } = electronSurface;
+    const bounds = screenBounds(width, height);
+    const plotWidth = bounds.right - bounds.left;
+    const plotHeight = bounds.bottom - bounds.top;
+    if (start >= end || plotWidth <= 2 || plotHeight <= 2) return;
+
+    const pixelsPerMeter = plotWidth / (screenMaxM - screenMinM);
+    const brightEnd = Math.min(end, 1000);
+    const regularEnd = Math.min(end, 10000);
+    context.fillStyle = "#ffd083";
+    context.globalAlpha = 0.95;
+
+    for (let index = start; index < brightEnd; index += 1) {
+      context.beginPath();
+      context.arc(
+        bounds.left + (pointsX[index] - screenMinM) * pixelsPerMeter,
+        bounds.top + pointsY[index] * plotHeight,
+        2.35, 0, 2 * Math.PI,
+      );
+      context.fill();
+    }
+
+    function drawSmallHits(from, to, size, opacity) {
+      context.globalAlpha = opacity;
+      for (let index = from; index < to; index += 1) {
+        const x = bounds.left + (pointsX[index] - screenMinM) * pixelsPerMeter;
+        const y = bounds.top + pointsY[index] * plotHeight;
+        context.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+    }
+
+    drawSmallHits(Math.max(start, 1000), regularEnd, 2.15, 0.78);
+    drawSmallHits(Math.max(start, 10000), end, 1.55, 0.58);
+    context.globalAlpha = 1;
+  }
+
+  function createSurface(canvas) {
+    return { canvas, context: canvas.getContext("2d"), width: 0, height: 0 };
+  }
+
+  function resizeSurface(surface) {
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(surface.canvas.clientWidth));
+    const height = Math.max(1, Math.round(surface.canvas.clientHeight));
+    const pixelWidth = Math.max(1, Math.round(width * pixelRatio));
+    const pixelHeight = Math.max(1, Math.round(height * pixelRatio));
+    surface.width = width;
+    surface.height = height;
+    if (surface.canvas.width !== pixelWidth || surface.canvas.height !== pixelHeight) {
+      surface.canvas.width = pixelWidth;
+      surface.canvas.height = pixelHeight;
+    }
+    surface.context.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+  }
+
+  function drawElectronScreen(pointsX, pointsY, count) {
+    drawElectronBackground();
+    if (count > 0) drawElectronHits(pointsX, pointsY, 0, count);
+  }
+
+  return { drawOpticalScreen, drawElectronScreen, drawElectronHits };
+};
+  </script>
+
+  <script>
+"use strict";
+
+// Owns experiment controls, playback and the sampled detections.
+(function () {
+  const {
+    PARAMETERS, buildOpticalPattern, buildBornDistribution, sampleDetection,
+  } = DoubleSlitPhysics;
+  const depth3d = window.DoubleSlitDepth3D || null;
+
+  const wavelengthInput = document.querySelector("#wavelength");
+  const wavelengthValue = document.querySelector("#wavelength-value");
+  const targetInput = document.querySelector("#target-count");
+  const counter = document.querySelector("#counter");
+  const detectedCount = document.querySelector("#detected-count");
+  const counterTarget = document.querySelector("#counter-target");
+  const runStatus = document.querySelector("#run-status");
+  const runProgress = document.querySelector("#run-progress");
+  const screen2dProgress = document.querySelector("#screen-2d-progress");
+  const screen2dDetectedCount = document.querySelector("#screen2d-detected-count");
+  const screen2dTargetCount = document.querySelector("#screen2d-target-count");
+  const startButton = document.querySelector("#start-button");
+  const pauseButton = document.querySelector("#pause-button");
+  const clearButton = document.querySelector("#clear-button");
+  const screen2dStatus = document.querySelector("#screen-2d-status");
+  const opticsCanvas = document.querySelector("#optics-canvas");
+  const electronCanvas = document.querySelector("#screen-canvas");
+
+  const statusLabels = {
+    idle: "待开始",
+    running: "探测中",
+    paused: "已暂停",
+    complete: "已完成",
+  };
+  const numberFormat = new Intl.NumberFormat("zh-CN");
+  const maxDetections = Math.max(...Array.from(targetInput.options, (option) => Number(option.value)));
+  const maxHitsPerFrame = 320;
+  const statisticsIntervalMs = 80;
+  const waveFrameIntervalMs = 1000 / 30;
+  const wavePeriodAtDefaultWavelengthMs = 600;
+  const pointsX = new Float64Array(maxDetections);
+  const pointsY = new Float64Array(maxDetections);
+
+  let wavelengthNm = Number(wavelengthInput.value);
+  let opticalPattern = buildOpticalPattern(wavelengthNm);
+  let bornDistribution = buildBornDistribution(wavelengthNm);
+  let opticalRevision = 1;
+  let target = Number(targetInput.value);
+  let count = 0;
+  let phase = "idle";
+  let animationFrame = 0;
+  let resizeFrame = 0;
+  let previousFrameTime = null;
+  let lastStatisticsTime = 0;
+  let hitBudget = 0;
+  let waveFrame = null;
+  let previousWaveTime = null;
+  let waveCycle = 0;
+
+  const screens = createDetectorScreens(opticsCanvas, electronCanvas, PARAMETERS);
+
+  function redrawAll() {
+    screens.drawOpticalScreen(opticalPattern.intensities);
+    screens.drawElectronScreen(pointsX, pointsY, count);
+  }
+
+  function queueResize() {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      redrawAll();
+    });
+  }
+
+  /* --------------------------------- controls -------------------------------- */
+
+  function updateWavelengthUi() {
+    wavelengthValue.textContent = wavelengthNm;
+    wavelengthInput.setAttribute("aria-valuetext", `${wavelengthNm} 纳米`);
+  }
+
+  function syncProgressLabels() {
+    const formattedCount = numberFormat.format(count);
+    detectedCount.textContent = formattedCount;
+    if (screen2dDetectedCount) screen2dDetectedCount.textContent = formattedCount;
+    if (screen2dProgress) screen2dProgress.value = count;
+    runProgress.value = count;
+    depth3d?.setProgress(count, target);
+  }
+
+  function syncControls() {
+    counter.dataset.state = phase;
+    if (runStatus.textContent !== statusLabels[phase]) runStatus.textContent = statusLabels[phase];
+    if (screen2dStatus) {
+      screen2dStatus.textContent = statusLabels[phase];
+      screen2dStatus.dataset.state = phase;
+    }
+    counterTarget.textContent = numberFormat.format(target);
+    if (screen2dTargetCount) screen2dTargetCount.textContent = numberFormat.format(target);
+    runProgress.max = target;
+    if (screen2dProgress) screen2dProgress.max = target;
+    startButton.textContent = phase === "idle" ? "开始" : "继续";
+    startButton.disabled = phase === "running" || phase === "complete";
+    pauseButton.disabled = phase !== "running";
+    depth3d?.setPhase(phase);
+  }
+
+  function stopAnimation() {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    previousFrameTime = null;
+    hitBudget = 0;
+  }
+
+  function finishRound() {
+    stopAnimation();
+    stopWaveAnimation();
+    phase = "complete";
+    syncControls();
+    syncProgressLabels();
+  }
+
+  function clearRound() {
+    stopAnimation();
+    stopWaveAnimation(true);
+    count = 0;
+    phase = "idle";
+    depth3d?.clearProbability();
+    syncControls();
+    screens.drawElectronScreen(pointsX, pointsY, count);
+    syncProgressLabels();
+  }
+
+  function hitsPerSecond() {
+    // The original staged acceleration is preserved.
+    if (count < 16) return 18;
+    if (count < 100) return 75;
+    if (count < 1000) return 600;
+    if (count < 10000) return 3600;
+    return 12000;
+  }
+
+  function animate(timestamp) {
+    animationFrame = 0;
+    if (phase !== "running") return;
+
+    const elapsedMs = previousFrameTime === null ? 0 : Math.min(timestamp - previousFrameTime, 50);
+    previousFrameTime = timestamp;
+    hitBudget = Math.min(maxHitsPerFrame, hitBudget + hitsPerSecond() * elapsedMs / 1000);
+
+    const firstNewPoint = count;
+    const newHits = Math.min(Math.floor(hitBudget), target - count);
+    hitBudget -= newHits;
+    for (let index = 0; index < newHits; index += 1) {
+      const { xM, y } = sampleDetection(bornDistribution);
+      pointsX[count] = xM;
+      pointsY[count] = y;
+      count += 1;
+    }
+    screens.drawElectronHits(pointsX, pointsY, firstNewPoint, count);
+    if (newHits > 0) depth3d?.pushDetections(pointsX, pointsY, firstNewPoint, count);
+
+    if (count === target) {
+      finishRound();
+      return;
+    }
+    if (count !== firstNewPoint && timestamp - lastStatisticsTime >= statisticsIntervalMs) {
+      lastStatisticsTime = timestamp;
+      syncProgressLabels();
+    }
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  startButton.addEventListener("click", () => {
+    if (phase === "running" || phase === "complete") return;
+    phase = "running";
+    startWaveAnimation();
+    syncControls();
+    lastStatisticsTime = performance.now();
+    animationFrame = requestAnimationFrame(animate);
+  });
+
+  pauseButton.addEventListener("click", () => {
+    if (phase !== "running") return;
+    stopAnimation();
+    stopWaveAnimation();
+    phase = "paused";
+    syncControls();
+    syncProgressLabels();
+  });
+
+  clearButton.addEventListener("click", clearRound);
+
+  targetInput.addEventListener("change", () => {
+    target = Number(targetInput.value);
+    if (target < count) {
+      clearRound();
+      return;
+    }
+    if (target === count) {
+      finishRound();
+      return;
+    }
+    if (phase === "complete") phase = "paused";
+    syncControls();
+    syncProgressLabels();
+  });
+
+  wavelengthInput.addEventListener("input", () => {
+    const nextWavelength = Number(wavelengthInput.value);
+    if (nextWavelength === wavelengthNm) return;
+    wavelengthNm = nextWavelength;
+    opticalPattern = buildOpticalPattern(wavelengthNm);
+    bornDistribution = buildBornDistribution(wavelengthNm);
+    opticalRevision += 1;
+    updateWavelengthUi();
+    depth3d?.setWavelength(wavelengthNm, opticalPattern);
+    screens.drawOpticalScreen(opticalPattern.intensities);
+    clearRound();
+  });
+
+  /* --------------------- optical wave timeline ------------------ */
+
+  function startWaveAnimation() {
+    if (waveFrame !== null) return;
+    previousWaveTime = null;
+    waveFrame = requestAnimationFrame(animateWavefront);
+    depth3d?.setWavePlaying(true);
+  }
+
+  function stopWaveAnimation(reset = false) {
+    if (waveFrame !== null) {
+      cancelAnimationFrame(waveFrame);
+      waveFrame = null;
+    }
+    previousWaveTime = null;
+    depth3d?.setWavePlaying(false);
+    if (reset) {
+      waveCycle = 0;
+      depth3d?.setWaveCycle(0);
+    }
+  }
+
+  function animateWavefront(timestamp) {
+    if (previousWaveTime === null) previousWaveTime = timestamp;
+    const elapsedMs = timestamp - previousWaveTime;
+    if (elapsedMs >= waveFrameIntervalMs - 1) {
+      const periodMs = wavePeriodAtDefaultWavelengthMs * wavelengthNm / PARAMETERS.defaultWavelengthNm;
+      waveCycle = (waveCycle + Math.min(elapsedMs, 70) / periodMs) % 1;
+      previousWaveTime = timestamp;
+      depth3d?.setWaveCycle(waveCycle);
+    }
+    waveFrame = requestAnimationFrame(animateWavefront);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    previousWaveTime = null;
+  });
+
+  window.addEventListener("resize", queueResize);
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(queueResize);
+    observer.observe(opticsCanvas);
+    observer.observe(electronCanvas);
+  }
+
+  /* ----------------------------- read-only bridge ---------------------------- */
+
+  window.DoubleSlitLab = Object.freeze({
+    getState() {
+      return {
+        wavelengthNm,
+        opticalRevision,
+        target,
+        count,
+        phase,
+        wavePlaying: waveFrame !== null,
+        waveCycle,
+        opticalBins: opticalPattern.intensities.length,
+        opticalCenter: opticalPattern.intensities[Math.floor(opticalPattern.intensities.length / 2)],
+        probabilitySum: bornDistribution.probabilities.reduce((sum, value) => sum + value, 0),
+        opticsCanvasPixels: [opticsCanvas.width, opticsCanvas.height],
+        photonCanvasPixels: [electronCanvas.width, electronCanvas.height],
+        lastPhoton: count > 0 ? { xM: pointsX[count - 1], y: pointsY[count - 1] } : null,
+      };
+    },
+  });
+
+  updateWavelengthUi();
+  depth3d?.setWavelength(wavelengthNm, opticalPattern);
+  depth3d?.setWavePlaying(false);
+  depth3d?.setWaveCycle(0);
+  syncControls();
+  redrawAll();
+  syncProgressLabels();
+})();
+  </script>
+</body>
+</html>

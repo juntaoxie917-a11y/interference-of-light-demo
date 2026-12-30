@@ -3,185 +3,209 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="对照惠更斯–菲涅耳光强和单光子概率波，观察双缝干涉的两种描述。">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="用双缝干涉对照光波与电子物质波：左侧为惠更斯–菲涅耳的连续光强，右侧为单电子物质波及玻恩规则探测落点。">
   <title>双缝干涉的两种描述</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="physics.js"></script>
+  <script defer src="depth3d/worker.js"></script>
+  <script defer src="depth3d/kit.js"></script>
+  <script defer src="depth3d/optical.js"></script>
+  <script defer src="depth3d/probability.js"></script>
+  <script defer src="display-expansion.js"></script>
+  <script defer src="depth3d/controller.js"></script>
+  <script defer src="screens.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="lab-header">
-    <div class="shell lab-brand">
-      <span class="slit-mark" aria-hidden="true"></span>
-      <span>大学物理<span class="brand-divider">/</span>光学实验</span>
+  <header class="site-header">
+    <div class="site-shell site-header-inner">
+      <div class="brand-lockup">
+        <span class="slit-mark" aria-hidden="true"></span>
+        <div>
+          <h1>双缝干涉的两种描述</h1>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="shell">
-    <header class="intro">
-      <h1>双缝干涉的两种描述</h1>
-      <p>用同一组双缝，对照子波叠加形成的连续光强与单光子探测累积出的条纹。</p>
-    </header>
-
-    <div class="lab-layout">
-      <section class="card controls" aria-labelledby="controls-title">
+  <main class="site-shell dashboard">
+    <section class="control-deck" aria-labelledby="controls-title">
+      <div class="deck-title">
         <h2 id="controls-title">实验设置</h2>
-
-        <div class="field wavelength-field">
-          <div class="field-heading">
-            <label for="wavelength">波长 <span class="symbol">λ</span></label>
-            <span class="wave-readout"><strong id="wavelength-value">550</strong> nm</span>
-          </div>
-          <input type="range" id="wavelength" min="400" max="700" step="1" value="550" aria-valuetext="550 纳米">
-          <div class="range-ends" aria-hidden="true"><span>400 nm</span><span>700 nm</span></div>
-        </div>
-
-        <div class="field target-field">
-          <label for="target-count">目标探测数</label>
-          <div class="select-wrap">
-            <select id="target-count" aria-describedby="target-help">
-              <option value="100">100</option>
-              <option value="1000">1,000</option>
-              <option value="5000">5,000</option>
-              <option value="10000" selected>10,000</option>
-              <option value="50000">50,000</option>
-              <option value="100000">100,000</option>
-            </select>
-          </div>
-          <div id="target-help" class="muted-caption">计入单光子探测屏内的落点</div>
-        </div>
-
-        <div class="counter" id="counter" data-state="idle">
-          <div class="counter-heading">
-            <span>已探测</span>
-            <span id="run-status" class="run-status" role="status">待开始</span>
-          </div>
-          <div class="counter-value">
-            <strong id="detected-count">0</strong>
-            <span>/ <span id="counter-target">10,000</span> 次</span>
-          </div>
-          <progress id="run-progress" max="10000" value="0" aria-label="探测进度"></progress>
-        </div>
-
-        <div class="actions">
-          <button type="button" id="start-button" class="primary-button">开始</button>
-          <button type="button" id="pause-button" disabled>暂停</button>
-          <button type="button" id="clear-button" class="clear-button">清屏</button>
-        </div>
-
-        <section class="setup" aria-labelledby="setup-title">
-          <h3 id="setup-title">固定实验参数</h3>
-          <dl>
-            <div><dt>单缝宽度 <span class="symbol">a</span></dt><dd>40 μm</dd></div>
-            <div><dt>两缝中心距 <span class="symbol">d</span></dt><dd>160 μm</dd></div>
-            <div><dt>缝到屏的距离 <span class="symbol">L</span></dt><dd>1.0 m</dd></div>
-          </dl>
-        </section>
-      </section>
-
-      <div class="visuals">
-        <div class="result-grid">
-          <section class="card detector optical-panel" aria-labelledby="optics-title">
-            <header class="detector-heading">
-              <div class="detector-title-row">
-                <h2 id="optics-title">惠更斯–菲涅耳</h2>
-                <a class="wave-link" href="#optical-probe">条纹形成动画</a>
-              </div>
-              <p>按光程差叠加子波，得到连续光强。</p>
-            </header>
-            <canvas id="optics-canvas" class="detector-canvas" role="img" aria-label="连续光强屏，横向范围为负 30 至正 30 毫米。亮度随子波叠加后的强度变化。">
-              惠更斯–菲涅耳连续光强屏。
-            </canvas>
-            <div class="detector-scale"><span>−30 mm</span><span>0</span><span>30 mm</span></div>
-          </section>
-
-          <section class="card detector born-panel" aria-labelledby="screen-title">
-            <header class="detector-heading">
-              <h2 id="screen-title">单光子概率波</h2>
-              <p>按玻恩概率采样，逐次记录光子落点。</p>
-            </header>
-            <canvas id="screen-canvas" class="detector-canvas" role="img" aria-label="单光子探测屏，横向范围为负 30 至正 30 毫米。每个亮点代表一次光子探测。">
-              单光子探测屏。每个亮点代表一次光子探测。
-            </canvas>
-            <div class="detector-scale"><span>−30 mm</span><span>0</span><span>30 mm</span></div>
-          </section>
-        </div>
-
-        <section class="card distribution" aria-labelledby="distribution-title">
-          <header class="panel-heading">
-            <h2 id="distribution-title">横向分布对照</h2>
-            <p class="spacing">中心附近条纹间距 <strong>≈ <span id="fringe-spacing">3.44</span> mm</strong></p>
-          </header>
-          <ul class="legend" aria-label="图例">
-            <li><span class="legend-optical" aria-hidden="true"></span>光学强度占比</li>
-            <li><span class="legend-line" aria-hidden="true"></span>玻恩概率</li>
-            <li><span class="legend-bar" aria-hidden="true"></span>落点频率</li>
-          </ul>
-          <canvas id="distribution-canvas" role="img" aria-label="横向分布对照图。横轴为屏上横坐标，纵轴为每组占比。对比光学强度占比、玻恩概率和落点频率。">
-            光学强度占比、玻恩概率与落点频率对照图。
-          </canvas>
-          <p class="comparison-note">两条理论曲线的最大组占比差 <strong><span id="theory-gap"></span> 个百分点</strong></p>
-        </section>
-
-        <section class="card optical-probe" id="optical-probe" aria-labelledby="probe-title">
-          <header class="panel-heading">
-            <h2 id="probe-title">子波如何形成条纹</h2>
-            <div class="wave-toolbar">
-              <p class="spacing">慢动作示意 · 非等比</p>
-              <button id="wave-play-button" type="button" aria-controls="wave-canvas field-comparison">播放子波</button>
-            </div>
-          </header>
-          <div class="probe-layout">
-            <canvas id="wave-canvas" role="img" aria-label="俯视波阵面。子波由双缝向屏传播。虚线显示光路，屏边的色带显示计算得到的亮暗条纹。">
-              双缝子波传播与中心光路示意图。
-            </canvas>
-            <div class="probe-controls">
-              <div class="field-heading">
-                <label for="probe-position">屏上位置 <span class="symbol">x</span></label>
-                <span><strong id="probe-position-value">0.00</strong> mm</span>
-              </div>
-              <input id="probe-position" type="range" min="-30" max="30" step="0.01" value="0" aria-valuetext="0 毫米">
-              <div class="probe-actions">
-                <button type="button" id="central-probe">中央亮纹</button>
-                <button type="button" id="minimum-probe">第一暗纹</button>
-              </div>
-              <dl class="probe-values">
-                <div><dt>两缝中心光程差</dt><dd><span id="probe-path">0.0</span> nm</dd></div>
-                <div><dt>两缝中心相位差</dt><dd><span id="probe-phase">0.0</span>°</dd></div>
-                <div><dt>该处相对光强 <span class="symbol">I/I₀</span></dt><dd><span id="probe-intensity">100.00</span>%</dd></div>
-              </dl>
-            </div>
-          </div>
-          <section id="field-comparison" class="field-comparison" aria-labelledby="field-comparison-title">
-            <h3 id="field-comparison-title">两缝电场叠加</h3>
-            <p>圆点表示同一时刻。三条波形共用振幅刻度，合成振幅越大，屏上越亮。</p>
-            <div class="field-examples">
-              <figure class="field-example">
-                <figcaption>
-                  <div class="example-heading"><strong>中央亮纹</strong><span>同相增强</span></div>
-                  <p>在 0 mm 处，波峰与波峰、波谷与波谷相加。</p>
-                </figcaption>
-                <canvas id="bright-field-canvas" class="field-canvas" role="img" aria-label="中央亮纹的左缝、右缝与合成电场。两个同相电场叠加，合成振幅加倍。">
-                  两缝同相，合成振幅加倍。
-                </canvas>
-                <div class="example-intensity">相对光强 <strong><span id="bright-field-intensity">100.00</span>%</strong></div>
-              </figure>
-              <figure class="field-example">
-                <figcaption>
-                  <div class="example-heading"><strong>第一暗纹</strong><span>反相抵消</span></div>
-                  <p>在约 <span id="dark-field-position">1.72</span> mm 处，波峰与波谷相抵。</p>
-                </figcaption>
-                <canvas id="dark-field-canvas" class="field-canvas" role="img" aria-label="第一暗纹的左缝、右缝与合成电场。两个反相电场叠加后，合成振幅接近零。">
-                  两缝反相，合成振幅接近零。
-                </canvas>
-                <div class="example-intensity">相对光强 <strong><span id="dark-field-intensity">0.00</span>%</strong></div>
-              </figure>
-            </div>
-          </section>
-        </section>
       </div>
-    </div>
-    <noscript><p class="script-message">请启用浏览器的 JavaScript 来运行模拟。</p></noscript>
+
+      <div class="control-field wavelength-field">
+        <div class="field-heading">
+          <label for="wavelength" title="左侧按光波波长 λ 解释，右侧按电子德布罗意波长 λ=h/p 解释，并采用同一数值作教学对照。">波长 <span class="symbol">λ</span></label>
+          <span class="wave-readout"><strong id="wavelength-value">550</strong> nm</span>
+        </div>
+        <input type="range" id="wavelength" min="400" max="700" step="1" value="550" aria-valuetext="550 纳米">
+        <div class="range-ends" aria-hidden="true"><span>400 nm</span><span>700 nm</span></div>
+      </div>
+
+      <div class="control-field target-field">
+        <label for="target-count">目标探测数</label>
+        <div class="select-wrap">
+          <select id="target-count" aria-describedby="target-help">
+            <option value="100">100</option>
+            <option value="1000">1,000</option>
+            <option value="5000">5,000</option>
+            <option value="10000" selected>10,000</option>
+            <option value="50000">50,000</option>
+            <option value="100000">100,000</option>
+          </select>
+        </div>
+        <span id="target-help" class="sr-only">计入单电子探测屏内的落点</span>
+      </div>
+
+      <div class="counter" id="counter" data-state="idle">
+        <div class="counter-heading">
+          <span>已探测</span>
+          <span id="run-status" class="run-status" role="status">待开始</span>
+        </div>
+        <div class="counter-value">
+          <strong id="detected-count">0</strong>
+          <span>/ <span id="counter-target">10,000</span></span>
+        </div>
+        <progress id="run-progress" max="10000" value="0" aria-label="电子探测进度"></progress>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="start-button" class="primary-button">开始</button>
+        <button type="button" id="pause-button" class="quiet-button" disabled>暂停</button>
+        <button type="button" id="clear-button" class="quiet-button">清屏</button>
+      </div>
+
+      <section class="setup" aria-labelledby="setup-title">
+        <h3 id="setup-title">固定实验参数</h3>
+        <dl>
+          <div><dt>单缝宽度 <span class="symbol">a</span></dt><dd>40 μm</dd></div>
+          <div><dt>两缝中心距 <span class="symbol">d</span></dt><dd>160 μm</dd></div>
+          <div><dt>缝到屏的距离 <span class="symbol">L</span></dt><dd>1.0 m</dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <section class="showcase-grid" aria-label="四个同步的实验展示框">
+      <article class="depth-card depth-optical" data-depth-scene="optical" data-expand-scene="optical" aria-labelledby="optical-3d-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="optical-3d-title">惠更斯–菲涅耳 <small>光波如何叠加</small></h2>
+          </div>
+          <span class="depth-chip" id="optical-3d-status" data-state="loading" role="status">准备中</span>
+        </header>
+        <div class="depth-stage">
+          <canvas id="optical-3d-canvas" role="img" aria-label="三维侧面波场：平面波从左侧射向双缝，缝口的子波向右传播并叠加，最右侧探测屏显示与下方一致的光强条纹。可拖动旋转视角。">
+            三维惠更斯–菲涅耳波场演示。
+          </canvas>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-reset-button" data-depth-scene="optical" aria-label="重置光学三维视角">重置视角</button>
+            <button type="button" class="depth-expand-button" data-expand-scene="optical" aria-expanded="false" aria-label="放大光学三维视图" title="放大光学三维视图">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+          <div class="depth-fallback" data-depth-scene="optical" hidden>
+            <strong>三维光学视图暂不可用</strong>
+            <span class="depth-fallback-detail">浏览器未能启用 WebGL2；其他展示与原有实验仍可正常使用。</span>
+          </div>
+        </div>
+        <footer class="depth-legend">
+          <span><i class="depth-swatch depth-trough"></i>波谷</span>
+          <span><i class="depth-swatch depth-crest"></i>波峰</span>
+          <span><i class="depth-arc"></i>缝口代表性子波</span>
+          <span class="depth-gesture">拖动旋转 · 滚轮缩放</span>
+        </footer>
+      </article>
+
+      <article class="depth-card depth-probability" data-depth-scene="probability" data-expand-scene="probability" aria-labelledby="probability-3d-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="probability-3d-title" title="右侧为电子干涉：把波长滑块数值按电子德布罗意波长 λ=h/p 解释。">电子干涉 <small>物质波如何抵达</small></h2>
+          </div>
+          <span class="depth-chip" id="probability-3d-status" data-state="idle" role="status">待开始 · 代表性电子波包</span>
+        </header>
+        <div class="depth-stage">
+          <canvas id="probability-3d-canvas" role="img" aria-label="三维电子干涉演示：单电子的物质波从左侧入射，经过双缝后分成相干的两部分并发生干涉，探测屏上的每一次闪光对应下方单电子探测屏上的真实落点。可拖动旋转视角。">
+            三维电子物质波干涉演示。
+          </canvas>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-reset-button" data-depth-scene="probability" aria-label="重置电子干涉三维视角">重置视角</button>
+            <button type="button" class="depth-expand-button" data-expand-scene="probability" aria-expanded="false" aria-label="放大电子干涉三维视图" title="放大电子干涉三维视图">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+          <div class="depth-fallback" data-depth-scene="probability" hidden>
+            <strong>三维电子干涉视图暂不可用</strong>
+            <span class="depth-fallback-detail">浏览器未能启用 WebGL2；其他展示与原有实验仍可正常使用。</span>
+          </div>
+        </div>
+        <footer class="depth-legend depth-legend-probability">
+          <span><i class="depth-hill"></i>高度/亮度＝电子概率密度</span>
+          <span><i class="depth-swatch depth-phase"></i>颜色＝波函数相位</span>
+          <span class="depth-count progress-count" title="探测进度＝已探测次数 ÷ 目标次数。程序采用分阶段自动加速：先慢速显示单个落点，随后逐步加快以累积条纹。">探测进度 <strong id="depth-detected-count">0</strong> / <span id="depth-target-count">10,000</span></span>
+        </footer>
+        <progress id="depth-progress" class="depth-progress" max="10000" value="0" aria-label="电子干涉的探测进度：已探测次数占目标次数的比例；程序分阶段自动加速" title="探测进度＝已探测次数 ÷ 目标次数。分阶段自动加速（先慢后快）是为了先看清单个落点，再快速累积条纹。"></progress>
+      </article>
+
+      <article class="depth-card screen-card screen-optical" data-expand-scene="optics2d" aria-labelledby="optics-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="optics-title">连续光强屏 <small>惠更斯–菲涅耳</small></h2>
+          </div>
+          <span class="depth-chip" data-state="ready">光强分布</span>
+        </header>
+        <div class="depth-stage screen-stage">
+          <canvas id="optics-canvas" class="screen-canvas" role="img" aria-label="连续光强探测屏正视图。横向范围负 30 至正 30 毫米，暖金色竖直亮纹表示光强较大的区域，暗带表示相消。">
+            连续光强探测屏。
+          </canvas>
+          <div class="screen-axis" aria-hidden="true"><span>−30 mm</span><span>0</span><span>＋30 mm</span></div>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-expand-button" data-expand-scene="optics2d" aria-expanded="false" aria-label="放大连续光强屏" title="放大连续光强屏">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <footer class="depth-legend">
+          <span><i class="screen-key key-bright"></i>亮纹 · 相长</span>
+          <span><i class="screen-key key-dark"></i>暗纹 · 相消</span>
+          <span class="depth-gesture">连续光强 · 随波长更新</span>
+        </footer>
+      </article>
+
+      <article class="depth-card screen-card screen-probability" data-expand-scene="screen2d" aria-labelledby="screen-title">
+        <header class="depth-head">
+          <div>
+            <h2 id="screen-title" title="逐个记录单电子在探测屏上的落点，金色亮点由玻恩规则概率抽样产生。">单电子探测屏 <small>玻恩概率抽样</small></h2>
+          </div>
+          <span class="depth-chip" id="screen-2d-status" data-state="idle" role="status">待开始</span>
+        </header>
+        <div class="depth-stage screen-stage">
+          <canvas id="screen-canvas" class="screen-canvas" role="img" aria-label="单电子探测屏正视图。横向范围负 30 至正 30 毫米，每个暖金色亮点代表一次单电子探测事件。">
+            单电子探测屏。每个亮点代表一次单电子探测事件。
+          </canvas>
+          <div class="screen-axis" aria-hidden="true"><span>−30 mm</span><span>0</span><span>＋30 mm</span></div>
+          <div class="depth-stage-tools">
+            <button type="button" class="depth-expand-button" data-expand-scene="screen2d" aria-expanded="false" aria-label="放大单电子探测屏" title="放大单电子探测屏">
+              <svg class="depth-icon depth-icon-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+              <svg class="depth-icon depth-icon-collapse" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <footer class="depth-legend">
+          <span><i class="depth-dot"></i>每个亮点＝一次单电子探测</span>
+          <span><i class="screen-key key-fringe"></i>密集处概率高</span>
+          <span class="depth-count progress-count" title="探测进度＝已探测次数 ÷ 目标次数。程序采用分阶段自动加速：先慢速显示单个落点，随后逐步加快以累积条纹。">探测进度 <strong id="screen2d-detected-count">0</strong> / <span id="screen2d-target-count">10,000</span></span>
+        </footer>
+        <progress id="screen-2d-progress" class="depth-progress screen-progress" max="10000" value="0" aria-label="单电子探测屏的探测进度：已探测次数占目标次数的比例；程序分阶段自动加速" title="探测进度＝已探测次数 ÷ 目标次数。分阶段自动加速（先慢后快）是为了先看清单个落点，再快速累积条纹。"></progress>
+      </article>
+    </section>
   </main>
+
+  <div class="depth-expand-backdrop" aria-hidden="true"></div>
+  <noscript><p class="noscript-message">请启用浏览器的 JavaScript 来运行双缝干涉模拟。</p></noscript>
 </body>
 </html>
